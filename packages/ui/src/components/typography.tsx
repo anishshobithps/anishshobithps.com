@@ -170,17 +170,19 @@ export const TypographyBlockquote = forwardRef<
 });
 TypographyBlockquote.displayName = "TypographyBlockquote";
 
-type ListProps = HTMLAttributes<HTMLUListElement> & AsChildProps;
+type ListProps = HTMLAttributes<HTMLUListElement> &
+  AsChildProps & { ordered?: boolean; start?: number };
 
 export const TypographyList = forwardRef<HTMLUListElement, ListProps>(
-  ({ className, asChild = false, ...props }, ref) => {
-    const Tag = asChild ? Slot : "ul";
+  ({ className, asChild = false, ordered = false, ...props }, ref) => {
+    const Tag = (asChild ? Slot : ordered ? "ol" : "ul") as ElementType;
     return (
       <Tag
         ref={ref}
         role="list"
         className={cn(
-          "my-6 ml-6 list-disc marker:text-muted-foreground [&>li]:mt-2 [&>li]:leading-7",
+          "my-6 ml-6 marker:text-muted-foreground [&>li]:mt-2 [&>li]:leading-7",
+          ordered ? "list-decimal" : "list-disc",
           className,
         )}
         {...props}

@@ -32,6 +32,7 @@
     "./icons/*": "./src/icons/*.tsx",
     "./styles/tokens.css": "./src/styles/tokens.css",
     "./styles/toasts.css": "./src/styles/toasts.css",
+    "./styles/content.css": "./src/styles/content.css",
     "./styles/*": "./src/styles/*.ts",
     "./scripts/*": "./scripts/*.ts"
   },
