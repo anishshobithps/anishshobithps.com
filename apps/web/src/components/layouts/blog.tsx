@@ -5,7 +5,6 @@ import { Button } from "@repo/ui/components/button";
 import { SectionLabel, Text } from "@repo/ui/components/typography";
 import type { TOCItemType } from "fumadocs-core/toc";
 import { ScrollProvider, useActiveAnchor } from "fumadocs-core/toc";
-import { TOCProvider, TOCScrollArea } from "fumadocs-ui/components/toc";
 import { LinkIcon } from "@repo/ui/icons";
 import {
   clearReading,
@@ -20,6 +19,8 @@ import {
   currentSection,
   HalftoneMeter,
   PressList,
+  TOCProvider,
+  TOCScrollArea,
   useReadingProgress,
   useTOCState,
 } from "@/components/layouts/blog-toc";
@@ -105,7 +106,10 @@ function MobileTOC({ rail, railCount = 0 }: { rail?: ReactNode; railCount?: numb
   if (state.items.length === 0) return null;
 
   const contents = (
-    <TOCScrollArea ref={viewportRef} className="max-h-[60svh] overscroll-contain">
+    <TOCScrollArea
+      viewportRef={viewportRef}
+      className="max-h-[60svh] **:data-[slot=scroll-area-viewport]:overscroll-contain"
+    >
       <ScrollProvider containerRef={disabledAutoScrollRef}>
         <PressList />
       </ScrollProvider>

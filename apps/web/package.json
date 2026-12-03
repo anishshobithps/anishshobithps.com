@@ -43,7 +43,6 @@
     "effect": "4.0.0",
     "fumadocs-core": "16.17.9",
     "fumadocs-mdx": "15.4.10",
-    "fumadocs-ui": "16.17.9",
     "next": "catalog:",
     "next-themes": "^0.4.6",
     "nuqs": "^2.10.2",

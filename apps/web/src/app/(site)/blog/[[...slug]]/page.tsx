@@ -33,8 +33,8 @@ import {
 import { buildMeta } from "@/lib/metadata";
 import { source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
+import { MdxLink } from "@/components/mdx/link";
 import { CalendarIcon, GitCommitIcon, ClockIcon } from "@repo/ui/icons";
-import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 
@@ -205,7 +205,9 @@ export default async function Page(props: {
         <PostSourceCard links={links} />
         <MDX
           components={getMDXComponents({
-            a: createPreviewLink(createRelativeLink(source, page)),
+            a: createPreviewLink(({ href, ...rest }) => (
+              <MdxLink href={href && source.resolveHref(href, page)} {...rest} />
+            )),
           })}
         />
         <PostLinksRecap links={links} />

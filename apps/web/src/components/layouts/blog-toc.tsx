@@ -1,14 +1,24 @@
 "use client";
 
+import { ScrollArea } from "@repo/ui/components/scroll-area";
 import { SectionLabel } from "@repo/ui/components/typography";
 import { cn } from "@repo/ui/lib/cn";
-import { TOCItem, useActiveAnchor, useActiveAnchors } from "fumadocs-core/toc";
+import {
+  AnchorProvider,
+  ScrollProvider,
+  TOCItem,
+  type TOCItemType,
+  useActiveAnchor,
+  useActiveAnchors,
+} from "fumadocs-core/toc";
 import { Meter } from "@ui-sdk/react/meter";
-import { useTOCItems } from "fumadocs-ui/components/toc";
 import {
   type ComponentProps,
+  createContext,
   type CSSProperties,
+  type ReactNode,
   type RefObject,
+  use,
   useEffect,
   useId,
   useLayoutEffect,
@@ -55,8 +65,45 @@ export function useReadingProgress(target: RefObject<HTMLElement | null>) {
   return reading;
 }
 
+const TOCItemsContext = createContext<TOCItemType[]>([]);
+
+export function TOCProvider({ toc, children }: { toc: TOCItemType[]; children: ReactNode }) {
+  return (
+    <TOCItemsContext value={toc}>
+      <AnchorProvider toc={toc}>{children}</AnchorProvider>
+    </TOCItemsContext>
+  );
+}
+
+export function TOCScrollArea({
+  className,
+  viewportRef,
+  children,
+}: {
+  className?: string;
+  viewportRef?: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
+  const ownRef = useRef<HTMLDivElement>(null);
+  const ref = viewportRef ?? ownRef;
+  return (
+    <div
+      className={cn(
+        "flex min-h-0 flex-col text-sm **:data-[slot=scroll-area-viewport]:min-h-0",
+        className,
+      )}
+    >
+      <ScrollArea viewportRef={ref} className="flex min-h-0 flex-col">
+        <ScrollProvider containerRef={ref}>
+          <div className="py-3">{children}</div>
+        </ScrollProvider>
+      </ScrollArea>
+    </div>
+  );
+}
+
 export function useTOCState() {
-  const items = useTOCItems();
+  const items = use(TOCItemsContext);
   const visible = useActiveAnchors();
   const estimate = useActiveAnchor();
   const active = useMemo(

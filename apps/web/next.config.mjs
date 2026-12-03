@@ -20,7 +20,6 @@ const config = {
     optimizePackageImports: [
       "@phosphor-icons/react",
       "radix-ui",
-      "fumadocs-ui",
       "fumadocs-core",
     ],
   },

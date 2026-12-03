@@ -1,11 +1,10 @@
 @layer ui-sdk;
 @import "tailwindcss";
-@import "fumadocs-ui/css/shadcn.css";
-@import "./fumadocs.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@repo/ui/styles/tokens.css";
 @import "@repo/ui/styles/toasts.css";
+@import "@repo/ui/styles/content.css";
 @import "./cursors.css";
 
 @source "../../../../packages";
@@ -385,7 +384,7 @@ html[data-motion="reduce"] {
   }
 }
 
-@keyframes fd-fade-in {
+@keyframes page-fade-in {
   from {
     opacity: 0;
   }
@@ -395,7 +394,7 @@ html[data-motion="reduce"] {
 }
 
 main {
-  animation: fd-fade-in 0.25s ease-out both;
+  animation: page-fade-in 0.25s ease-out both;
 }
 
 ::view-transition-old(*),

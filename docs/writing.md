@@ -68,7 +68,7 @@ Numbers follow first appearance, and the definitions become a "Sources" list. Ho
 
 ## Components
 
-Everything fumadocs provides for MDX works, with code highlighted in `github-light` and `github-dark`. Without an import you also get `<TypographyMark>`, `<TypographyMuted>`, the tab components, `<Steps>`, `<Files>`, and `<LinkCard>`.
+Markdown elements render through the shared `@repo/ui` components (Typography, Table, Separator, Kbd, CodeBlock), with code highlighted in `github-light` and `github-dark`. Without an import you also get `<Callout>`, `<Tabs>` with `<Tab>`, `<Steps>` with `<Step>`, `<Files>` with `<Folder>` and `<File>`, `<LinkCard>`, `<TypographyMark>` and `<TypographyMuted>`. `apps/web/src/mdx-components.tsx` maps them.
 
 Video goes through `@repo/ui/components/media-player`, imported at the top of the post, and streams from Cloudinary.
 
