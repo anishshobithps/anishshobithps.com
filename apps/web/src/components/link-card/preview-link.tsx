@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, isValidElement, type ReactNode } from "react";
 import {
   HoverCard,
   HoverCardContent,
@@ -18,15 +18,16 @@ export function PreviewSup({
   ...props
 }: ComponentProps<"sup"> & { preview: ReactNode }) {
   const enabled = useLinkPreviewsEnabled();
-  const sup = <sup {...props}>{children}</sup>;
 
-  if (!enabled) return sup;
+  if (!enabled || !isValidElement(children)) return <sup {...props}>{children}</sup>;
 
   return (
-    <HoverCard openDelay={200} closeDelay={120}>
-      <HoverCardTrigger asChild>{sup}</HoverCardTrigger>
-      <HoverCardContent>{preview}</HoverCardContent>
-    </HoverCard>
+    <sup {...props}>
+      <HoverCard openDelay={200} closeDelay={120}>
+        <HoverCardTrigger asChild>{children}</HoverCardTrigger>
+        <HoverCardContent>{preview}</HoverCardContent>
+      </HoverCard>
+    </sup>
   );
 }
 
