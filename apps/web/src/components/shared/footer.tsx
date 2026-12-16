@@ -91,7 +91,7 @@ export function Footer() {
                 fallback={
                   <div className="flex items-center gap-1.5" aria-hidden="true">
                     <div className="size-9 rounded-full bg-muted animate-pulse shrink-0" />
-                    <div className="h-2.5 w-36 rounded bg-muted animate-pulse" />
+                    <div className="h-2.5 w-42 rounded bg-muted animate-pulse" />
                   </div>
                 }
               >

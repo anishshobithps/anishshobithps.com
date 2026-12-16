@@ -9,7 +9,7 @@ function RepoCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="h-24 animate-pulse rounded-lg border border-border/60 bg-muted/30"
+      className="h-44.5 animate-pulse rounded-lg border border-border/60 bg-muted/30"
     />
   );
 }

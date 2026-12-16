@@ -243,6 +243,13 @@ async function LinkCardBody({ url, ...rest }: LinkCardProps) {
   return <LinkCardView preview={preview} {...rest} />;
 }
 
+const skeletonSizes: Record<LinkCardVariant, string> = {
+  default: "min-h-25 rounded-lg",
+  compact: "min-h-25 rounded-lg",
+  row: "min-h-14 rounded-md",
+  preview: "h-20 w-80 max-w-[calc(100vw-3rem)] rounded-lg",
+};
+
 function LinkCardSkeleton({
   variant = "default",
   className,
@@ -254,9 +261,8 @@ function LinkCardSkeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "not-prose animate-pulse rounded-lg border border-border/60 bg-muted/30",
-        variant === "row" ? "h-9" : "h-20",
-        variant === "preview" && "w-80 max-w-[calc(100vw-3rem)]",
+        "not-prose animate-pulse border border-border/60 bg-muted/30",
+        skeletonSizes[variant],
         className,
       )}
     />

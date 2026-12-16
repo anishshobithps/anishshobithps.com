@@ -9,6 +9,10 @@ import {
   type GuestbookEntryWithMeta,
 } from "@/app/(site)/guestbook/actions";
 import { GuestbookEntry } from "@/app/(site)/guestbook/guestbook-entry";
+import {
+  GuestbookAuthSkeleton,
+  GuestbookEntriesSkeleton,
+} from "@/app/(site)/guestbook/guestbook-skeletons";
 import { Avatar } from "@repo/ui/blocks/avatar";
 import { Composer } from "@/components/engagement/composer";
 import { EngagementEmptyState } from "@repo/ui/blocks/empty-state";
@@ -310,12 +314,7 @@ export function GuestbookClient() {
     <Panel>
       <PanelRow className="@container py-8">
         {!isLoaded ? (
-          <div
-            role="status"
-            className="h-12 animate-pulse bg-muted rounded"
-          >
-            <span className="sr-only">Loading…</span>
-          </div>
+          <GuestbookAuthSkeleton />
         ) : isSignedIn ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
@@ -386,7 +385,7 @@ export function GuestbookClient() {
       <PanelHeader label="Messages" count={count} />
 
       {isPending ? (
-        <PanelRow aria-hidden="true" className="h-64 animate-pulse" />
+        <GuestbookEntriesSkeleton />
       ) : entries.length === 0 ? (
         <PanelRow>
           <EngagementEmptyState

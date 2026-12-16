@@ -62,7 +62,7 @@ export default function ProjectsPage() {
         </HeroWithArt>
       </Section>
       <Section variant="flush" aria-label="Projects list">
-        <Suspense fallback={<ProjectsSkeleton count={6} />}>
+        <Suspense fallback={<ProjectsSkeleton count={8} />}>
           <ProjectGrid />
         </Suspense>
       </Section>

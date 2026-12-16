@@ -10,4 +10,16 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Skeleton }
+function SkeletonLine({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="skeleton-line"
+      className={cn("flex h-lh items-center", className)}
+      {...props}
+    >
+      <Skeleton className="h-[0.6lh] w-full" />
+    </div>
+  )
+}
+
+export { Skeleton, SkeletonLine }

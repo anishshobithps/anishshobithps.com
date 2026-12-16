@@ -99,7 +99,7 @@ function AuthSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="h-14 animate-pulse rounded-lg border border-border bg-muted/30"
+      className="h-18 animate-pulse rounded-lg border border-border bg-muted/30"
     />
   );
 }

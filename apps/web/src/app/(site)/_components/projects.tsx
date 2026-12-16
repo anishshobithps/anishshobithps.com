@@ -180,7 +180,7 @@ export function BuiltThings() {
           </TypographyLead>
         </div>
       </Reveal>
-      <Suspense fallback={<ProjectsSkeleton count={2} />}>
+      <Suspense fallback={<ProjectsSkeleton count={2} more />}>
         <ProjectGrid headingLevel="h3" limit={2} />
       </Suspense>
       <Reveal className="group/iso mt-16 flex flex-col items-center gap-6 text-center">
