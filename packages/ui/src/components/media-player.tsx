@@ -67,7 +67,7 @@ const sliderThumb =
   "block size-3 rounded-full bg-primary shadow-sm ring-ring/50 transition-[box-shadow] hover:ring-4 has-focus-visible:ring-4";
 
 const tooltipContent =
-  "z-50 flex w-fit items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+  "z-50 origin-(--transform-origin) flex w-fit items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background transition-[opacity,scale] duration-150 ease-out data-ending-style:duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none";
 
 const shortcutKey =
   "inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-background/20 px-1 font-sans text-xs font-medium text-background";
@@ -476,7 +476,7 @@ function MediaPlayerPlaybackSpeed({ className }: { className?: string }) {
       <MenuContent
         side="top"
         sideOffset={10}
-        className="z-50 min-w-(--anchor-width) origin-(--transform-origin) rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
+        className="z-50 min-w-(--anchor-width) origin-(--transform-origin) rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out data-ending-style:duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
       >
         <MenuRadioGroup
           value={String(rate)}

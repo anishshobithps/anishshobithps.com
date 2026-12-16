@@ -35,6 +35,7 @@ export function applyTheme(
 ) {
   const root = document.documentElement;
   if (
+    event.detail === 0 ||
     prefersReducedMotion() ||
     typeof document.startViewTransition !== "function"
   ) {
@@ -42,13 +43,8 @@ export function applyTheme(
     return;
   }
 
-  let x = event.clientX;
-  let y = event.clientY;
-  if (x === 0 && y === 0) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    x = rect.left + rect.width / 2;
-    y = rect.top + rect.height / 2;
-  }
+  const x = event.clientX;
+  const y = event.clientY;
 
   const endRadius = Math.hypot(
     Math.max(x, window.innerWidth - x),

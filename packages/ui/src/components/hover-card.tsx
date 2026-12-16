@@ -44,7 +44,7 @@ function HoverCardContent({
       sideOffset={sideOffset}
       container={container}
       className={cn(
-        "bg-popover text-popover-foreground z-50 w-auto origin-(--transform-origin) rounded-lg border p-3 shadow-md outline-hidden transition-[opacity,scale] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none",
+        "bg-popover text-popover-foreground z-50 w-auto origin-(--transform-origin) rounded-lg border p-3 shadow-md outline-hidden transition-[opacity,scale] duration-150 ease-out data-ending-style:duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none",
         className
       )}
       {...props}

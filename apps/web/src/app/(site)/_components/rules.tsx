@@ -60,7 +60,7 @@ export function RulesIFollow() {
         <ol role="list" className="flex flex-col gap-8">
           {rules.map((item, index) => (
             <li key={item.title}>
-              <Reveal delay={index * 90}>
+              <Reveal delay={index * 60}>
                 <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-2">
                   <SectionLabel pixel className="pt-1.5 text-base text-(--brand-text)">
                     {padIndex(index + 1)}

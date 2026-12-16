@@ -162,8 +162,8 @@ export function CommandMenu() {
 
   return (
     <Dialog open={open} onOpenChange={setCommandMenuOpen}>
-      <DialogBackdrop className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-      <DialogContent className="fixed inset-0 z-50 m-auto h-fit w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg outline-none transition duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none sm:max-w-lg">
+      <DialogBackdrop className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm" />
+      <DialogContent className="fixed inset-0 z-50 m-auto h-fit w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg outline-none sm:max-w-lg">
         <DialogTitle className="sr-only">Command menu</DialogTitle>
         <DialogDescription className="sr-only">
           Jump to a page or run a quick action.

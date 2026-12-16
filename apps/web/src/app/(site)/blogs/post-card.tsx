@@ -75,7 +75,7 @@ export function PostCard({ post, featured = false }: PostCardProps) {
       href={post.url as Route}
       data-sound="read"
       className={cn(
-        "group/iso group/post grid h-full outline-none transition-colors duration-300 hover:bg-surface-hover focus-visible:bg-surface-hover",
+        "group/iso group/post grid h-full outline-none transition-colors duration-200 hover:bg-surface-hover focus-visible:bg-surface-hover",
         featured ? "md:grid-cols-[3fr_2fr]" : "grid-rows-[auto_1fr]",
       )}
     >
@@ -129,7 +129,7 @@ export function PostCard({ post, featured = false }: PostCardProps) {
           <Tags tags={post.tags} max={featured ? 5 : 3} />
           <ArrowRightIcon
             aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-300 group-hover/post:translate-x-1 group-hover/post:text-foreground"
+            className="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-200 ease-out group-hover/post:translate-x-1 group-hover/post:text-foreground"
           />
         </div>
       </div>

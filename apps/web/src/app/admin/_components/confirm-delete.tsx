@@ -32,10 +32,10 @@ export function ConfirmDelete({
   return (
     <AlertDialog>
       <AlertDialogTrigger render={trigger} />
-      <AlertDialogBackdrop className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+      <AlertDialogBackdrop className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm transition-opacity duration-200 data-ending-style:duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
       <AlertDialogContent
         className={cn(
-          "fixed inset-0 z-50 m-auto grid h-fit w-full gap-4 rounded-lg border border-border bg-background p-6 text-foreground shadow-lg outline-none transition duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+          "fixed inset-0 z-50 m-auto grid h-fit w-full gap-4 rounded-lg border border-border bg-background p-6 text-foreground shadow-lg outline-none transition duration-200 ease-out data-ending-style:duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
           compact
             ? "max-w-xs text-center"
             : "max-w-[calc(100%-2rem)] text-center sm:max-w-lg sm:text-start",

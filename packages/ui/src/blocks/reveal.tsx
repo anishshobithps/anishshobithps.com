@@ -45,8 +45,8 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
       data-revealed={visible || undefined}
       className={cn(
         mounted && !visible
-          ? "opacity-0 translate-y-5 print:translate-y-0 print:opacity-100"
-          : "opacity-100 translate-y-0 transition-[opacity,translate] duration-700 ease-out",
+          ? "opacity-0 translate-y-3 print:translate-y-0 print:opacity-100"
+          : "opacity-100 translate-y-0 transition-[opacity,translate] duration-500 ease-out",
         className,
       )}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}

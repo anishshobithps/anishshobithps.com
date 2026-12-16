@@ -53,7 +53,7 @@ export function AppearanceControl({ className }: { className?: string }) {
               weight="fill"
               aria-hidden="true"
               className={cn(
-                "size-4 transition-transform duration-500 ease-out motion-reduce:transition-none",
+                "size-4 transition-transform duration-300 ease-out motion-reduce:transition-none",
                 position === index && "scale-110 rotate-[360deg]",
               )}
             />

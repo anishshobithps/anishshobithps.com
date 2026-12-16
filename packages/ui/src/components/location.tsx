@@ -125,7 +125,7 @@ export function LocationTag({
           : `Location: ${city}, ${country}`
       }
       className={cn(
-        "group relative h-auto gap-2.5 rounded-full py-2 pl-4 pr-4 transition-colors duration-500",
+        "group relative h-auto gap-2.5 rounded-full py-2 pl-4 pr-4 transition-[color,background-color,border-color,scale] duration-200 ease-out",
         "border border-border/60 hover:border-border",
       )}
     >
@@ -136,7 +136,7 @@ export function LocationTag({
         aria-hidden="true"
       >
         <span
-          className="col-start-1 row-start-1 self-center whitespace-nowrap text-sm font-medium transition-[transform,opacity] duration-500"
+          className="col-start-1 row-start-1 self-center whitespace-nowrap text-sm font-medium transition-[transform,opacity] duration-250 ease-out"
           style={{
             transform: isActive ? "translateY(-120%)" : "translateY(0)",
             opacity: isActive ? 0 : 1,
@@ -146,7 +146,7 @@ export function LocationTag({
         </span>
 
         <span
-          className="col-start-1 row-start-1 flex items-baseline gap-1.5 self-center whitespace-nowrap text-sm font-medium tabular-nums transition-[transform,opacity] duration-500"
+          className="col-start-1 row-start-1 flex items-baseline gap-1.5 self-center whitespace-nowrap text-sm font-medium tabular-nums transition-[transform,opacity] duration-250 ease-out"
           style={{
             transform: isActive ? "translateY(0)" : "translateY(120%)",
             opacity: isActive ? 1 : 0,

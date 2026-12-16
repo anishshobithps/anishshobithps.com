@@ -55,7 +55,7 @@ export async function ProjectGrid({
           <SectionLabel pixel className="absolute top-4 right-4 @sm:top-6 @sm:right-6">
             No.{padIndex(index + 1)}
           </SectionLabel>
-          <Reveal delay={index * 90}>
+          <Reveal delay={index * 60}>
             <article className="space-y-4" aria-label={project.title}>
               <Heading as={headingLevel} level="h4" className="pr-14">
                 {project.title}
@@ -150,7 +150,7 @@ export async function ProjectGrid({
               </TypographyMuted>
               <ArrowRightIcon
                 aria-hidden="true"
-                className="size-5 transition-transform duration-300 ease-snappy group-hover/more:translate-x-1"
+                className="size-5 transition-transform duration-200 ease-out group-hover/more:translate-x-1"
               />
             </span>
           </Link>

@@ -60,10 +60,10 @@ export function FloatingHub({ repoCard }: { repoCard: React.ReactNode }) {
           onPointerEnter={() => void loadPanel()}
           onFocus={() => void loadPanel()}
           className={cn(
-            "group/fab size-12 touch-none rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-md transition-[transform,box-shadow,border-color] select-none hover:bg-background/90",
+            "group/fab size-12 touch-none rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-md transition-[translate,scale,box-shadow,border-color] duration-150 ease-out select-none hover:bg-background/90",
             dragging
               ? "scale-105 cursor-grabbing shadow-xl"
-              : "cursor-grab hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.96]",
+              : "cursor-grab hover:-translate-y-0.5 hover:shadow-xl active:scale-96",
             open && "border-foreground/30",
           )}
           render={<Button variant="secondary" size="icon" />}
@@ -83,7 +83,7 @@ export function FloatingHub({ repoCard }: { repoCard: React.ReactNode }) {
           align="end"
           sideOffset={12}
           collisionPadding={16}
-          className="z-50 max-h-[min(80vh,var(--available-height))] w-96 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-popover text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[presentation=popover]:data-ending-style:scale-95 data-[presentation=popover]:data-starting-style:scale-95 motion-reduce:transition-none data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0"
+          className="z-50 max-h-[min(80vh,var(--available-height))] w-96 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-popover text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 data-[presentation=popover]:data-ending-style:scale-95 data-[presentation=popover]:data-starting-style:scale-95 motion-reduce:transition-none data-[presentation=sheet]:max-h-[85dvh] data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0"
         >
           <PopoverTitle className="sr-only">Quick menu</PopoverTitle>
           <div

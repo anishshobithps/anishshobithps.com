@@ -109,7 +109,7 @@ export function MoodPicker({
               onMouseLeave={() => setHoveredMood(null)}
               aria-label={`${label}${count !== null && count > 0 ? `, ${count} reaction${count === 1 ? "" : "s"}` : ""}`}
               className={cn(
-                "cursor-pointer gap-2 transition-[color,background-color,border-color] duration-150",
+                "cursor-pointer gap-2 transition-[color,background-color,border-color,scale] duration-150 ease-out",
                 toneClassName,
               )}
             >
