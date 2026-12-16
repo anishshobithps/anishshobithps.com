@@ -7,10 +7,11 @@ import {
     guestbookLikes,
 } from "@repo/db/schema";
 import { eq } from "drizzle-orm";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { Webhook } from "svix";
 import { clerkUserTag } from "@/lib/clerk-users";
+import { GUESTBOOK_PREVIEW_TAG } from "@/lib/guestbook-preview";
 
 type UserDeletedEvent = {
     type: "user.deleted";
@@ -62,6 +63,10 @@ export async function POST(req: Request) {
             db.delete(blogCommentLikes).where(eq(blogCommentLikes.clerkUserId, userId)),
             db.delete(blogComments).where(eq(blogComments.clerkUserId, userId)),
         ]);
+        revalidateTag(clerkUserTag(userId), "max");
+        revalidateTag(GUESTBOOK_PREVIEW_TAG, "max");
+        revalidatePath("/");
+        revalidatePath("/guestbook");
     }
 
     if (event.type === "user.updated" && event.data.id) {

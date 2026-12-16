@@ -66,7 +66,10 @@ export function GuestbookClient() {
     hasNextPage,
     isFetchingNextPage,
     isPending,
-    isError: loadMoreFailed,
+    isError,
+    isFetching,
+    isFetchNextPageError: loadMoreFailed,
+    refetch,
   } = useInfiniteQuery({
     queryKey: GUESTBOOK_KEY,
     queryFn: ({ pageParam }) => getGuestbookEntries({ offset: pageParam }),
@@ -386,6 +389,20 @@ export function GuestbookClient() {
 
       {isPending ? (
         <GuestbookEntriesSkeleton />
+      ) : isError && entries.length === 0 ? (
+        <PanelRow className="flex flex-col items-center gap-3 py-10 text-center">
+          <TypographyMuted>Messages couldn&apos;t load right now.</TypographyMuted>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            aria-busy={isFetching}
+          >
+            {isFetching && <Spinner data-icon="inline-start" aria-hidden="true" />}
+            Try again
+          </Button>
+        </PanelRow>
       ) : entries.length === 0 ? (
         <PanelRow>
           <EngagementEmptyState

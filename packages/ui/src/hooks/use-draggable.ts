@@ -112,7 +112,19 @@ export function useDraggable(storageKey: string, size: number) {
     [storageKey],
   );
 
-  const wasDragged = useCallback(() => moved.current, []);
+  const cancelGesture = useCallback(
+    (event: React.PointerEvent<HTMLElement>) => {
+      endGesture(event);
+      moved.current = false;
+    },
+    [endGesture],
+  );
+
+  const wasDragged = useCallback(() => {
+    const dragged = moved.current;
+    moved.current = false;
+    return dragged;
+  }, []);
 
   return {
     position,
@@ -122,7 +134,7 @@ export function useDraggable(storageKey: string, size: number) {
       onPointerDown,
       onPointerMove,
       onPointerUp: endGesture,
-      onPointerCancel: endGesture,
+      onPointerCancel: cancelGesture,
     },
   };
 }

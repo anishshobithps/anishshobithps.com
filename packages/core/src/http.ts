@@ -6,6 +6,23 @@ const IPV4_LITERAL = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const INTERNAL_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home.arpa"];
 const HEAD_CLOSE = /<\/head/i;
 
+function isTransientStatus(status: number): boolean {
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+async function previewFetch(url: string, init: RequestInit): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS) });
+  } catch (error) {
+    throw new Error(`Preview fetch failed for ${url}`, { cause: error });
+  }
+  if (isTransientStatus(response.status)) {
+    throw new Error(`Preview fetch for ${url} returned ${response.status}`);
+  }
+  return response;
+}
+
 export function displayHost(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -32,34 +49,33 @@ export async function fetchJson(
   url: string,
   headers?: Record<string, string>,
 ): Promise<Record<string, unknown> | null> {
+  const response = await previewFetch(url, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": PREVIEW_USER_AGENT,
+      ...headers,
+    },
+  });
+  if (!response.ok) return null;
+  let data: unknown;
   try {
-    const response = await fetch(url, {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": PREVIEW_USER_AGENT,
-        ...headers,
-      },
-      signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
-    });
-    if (!response.ok) return null;
-    const data: unknown = await response.json();
-    return data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+    data = await response.json();
   } catch {
     return null;
   }
+  return data && typeof data === "object" ? (data as Record<string, unknown>) : null;
 }
 
 export async function fetchHtmlHead(url: string): Promise<{ html: string; finalUrl: string } | null> {
+  const response = await previewFetch(url, {
+    redirect: "follow",
+    headers: {
+      Accept: "text/html,application/xhtml+xml",
+      "Accept-Language": "en",
+      "User-Agent": PREVIEW_USER_AGENT,
+    },
+  });
   try {
-    const response = await fetch(url, {
-      redirect: "follow",
-      headers: {
-        Accept: "text/html,application/xhtml+xml",
-        "Accept-Language": "en",
-        "User-Agent": PREVIEW_USER_AGENT,
-      },
-      signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
-    });
     const finalUrl = response.url || url;
     if (!response.ok || !isPublicHttpsUrl(finalUrl)) return null;
     if (!(response.headers.get("content-type") ?? "").toLowerCase().includes("html")) {
@@ -84,8 +100,8 @@ export async function fetchHtmlHead(url: string): Promise<{ html: string; finalU
       await reader.cancel().catch(() => undefined);
     }
     return { html, finalUrl };
-  } catch {
-    return null;
+  } catch (error) {
+    throw new Error(`Preview read failed for ${url}`, { cause: error });
   }
 }
 

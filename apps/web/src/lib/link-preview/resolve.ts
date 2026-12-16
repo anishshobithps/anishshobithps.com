@@ -82,7 +82,7 @@ function cachedOutcome(
 ) {
   return unstable_cache(
     async (url: string): Promise<Outcome> => ({
-      preview: await resolve(url).catch(() => null),
+      preview: await resolve(url),
     }),
     ["link-preview", name],
     { revalidate },
@@ -92,6 +92,17 @@ function cachedOutcome(
 const richFast = cachedOutcome("fast", HOUR, resolveRich);
 const richSlow = cachedOutcome("slow", DAY, resolveRich);
 const genericCached = cachedOutcome("generic", DAY, resolveGeneric);
+
+async function attempt(
+  load: (url: string) => Promise<Outcome>,
+  url: string,
+): Promise<LinkPreview | null | undefined> {
+  try {
+    return (await load(url)).preview;
+  } catch {
+    return undefined;
+  }
+}
 
 function rememberFailure(url: string) {
   if (recentFailures.size >= MAX_REMEMBERED_FAILURES) recentFailures.clear();
@@ -106,14 +117,16 @@ export async function resolveLinkPreview(url: string): Promise<LinkPreview> {
   const retryAfter = recentFailures.get(url);
   if (retryAfter && retryAfter > Date.now()) return bare(url);
 
-  const rich = await (FAST_KINDS.has(target.kind) ? richFast : richSlow)(url);
-  if (rich.preview) return rich.preview;
+  const rich = await attempt(FAST_KINDS.has(target.kind) ? richFast : richSlow, url);
+  if (rich) return rich;
+  let failed = rich === undefined;
 
   if (target.kind !== "generic" && isPublicHttpsUrl(url)) {
-    const generic = await genericCached(url);
-    if (generic.preview) return generic.preview;
+    const generic = await attempt(genericCached, url);
+    if (generic) return generic;
+    failed ||= generic === undefined;
   }
 
-  rememberFailure(url);
+  if (failed) rememberFailure(url);
   return bare(url);
 }

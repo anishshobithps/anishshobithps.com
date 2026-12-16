@@ -104,7 +104,17 @@ function statsStatement(postId: number, ipHash: string) {
         )
         select
             ((select count(*) from blog_reads where post_id = ${postId}) + (select count(*) from inserted))::int as reads,
-            (select count(*) from blog_comments where post_id = ${postId} and is_deleted = false)::int as comments
+            (
+                with recursive live as (
+                    select id from blog_comments
+                    where post_id = ${postId} and parent_id is null and is_deleted = false
+                    union all
+                    select c.id from blog_comments c
+                    join live on c.parent_id = live.id
+                    where c.is_deleted = false
+                )
+                select count(*) from live
+            )::int as comments
     `);
 }
 
@@ -227,6 +237,10 @@ function commentsQuery(postId: number, userId: string | null) {
 
 type CommentRow = Awaited<ReturnType<typeof commentsQuery>>[number];
 
+function threadSize(comment: CommentWithMeta): number {
+    return comment.replies.reduce((total, reply) => total + threadSize(reply), 1);
+}
+
 async function assembleComments(
     rows: CommentRow[],
     slug: string,
@@ -253,14 +267,11 @@ async function assembleComments(
     const roots: CommentWithMeta[] = [];
 
     for (const comment of flat) {
-        if (comment.parentId && map.has(comment.parentId)) {
-            map.get(comment.parentId)!.replies.push(comment);
-        } else {
-            roots.push(comment);
-        }
+        if (comment.parentId === null) roots.push(comment);
+        else map.get(comment.parentId)?.replies.push(comment);
     }
 
-    return { comments: roots, total: flat.length, viewerId: userId };
+    return { comments: roots, total: roots.reduce((n, c) => n + threadSize(c), 0), viewerId: userId };
 }
 
 async function loadComments(slug: string): Promise<GetCommentsResult> {
@@ -374,17 +385,22 @@ export async function deleteComment(
 
         const isSiteOwner = userId === ENV.OWNER_CLERK_USER_ID;
 
-        const updated = await db
-            .update(blogComments)
-            .set({ isDeleted: true, updatedAt: new Date() })
-            .where(
-                and(
-                    eq(blogComments.id, commentId),
-                    eq(blogComments.isDeleted, false),
-                    isSiteOwner ? undefined : eq(blogComments.clerkUserId, userId),
-                ),
+        const { rows: updated } = await db.execute<{ id: number }>(sql`
+            with recursive thread as (
+                select id from blog_comments
+                where id = ${commentId}
+                    and is_deleted = false
+                    ${isSiteOwner ? sql`` : sql`and clerk_user_id = ${userId}`}
+                union all
+                select c.id from blog_comments c
+                join thread on c.parent_id = thread.id
+                where c.is_deleted = false
             )
-            .returning({ id: blogComments.id });
+            update blog_comments
+            set is_deleted = true, updated_at = now()
+            where id in (select id from thread)
+            returning id
+        `);
 
         if (updated.length === 0) {
             const [exists] = await db

@@ -80,6 +80,40 @@ function patchConfirm(
   }));
 }
 
+interface RemovedComment {
+  comment: CommentWithMeta;
+  parentId: number | null;
+  index: number;
+}
+
+function locateComment(
+  list: CommentWithMeta[],
+  id: number,
+  parentId: number | null = null,
+): RemovedComment | undefined {
+  for (const [index, c] of list.entries()) {
+    if (c.id === id) return { comment: c, parentId, index };
+    const found = locateComment(c.replies, id, c.id);
+    if (found) return found;
+  }
+}
+
+function patchRestore(
+  list: CommentWithMeta[],
+  { comment, parentId, index }: RemovedComment,
+): CommentWithMeta[] {
+  if (parentId === null) return list.toSpliced(index, 0, comment);
+  return list.map((c) =>
+    c.id === parentId
+      ? { ...c, replies: c.replies.toSpliced(index, 0, comment) }
+      : { ...c, replies: patchRestore(c.replies, { comment, parentId, index }) },
+  );
+}
+
+function threadSize(comment: CommentWithMeta): number {
+  return comment.replies.reduce((total, reply) => total + threadSize(reply), 1);
+}
+
 function findComment(
   list: CommentWithMeta[],
   id: number,
@@ -227,11 +261,16 @@ export function PostEngagement({
     },
     onSuccess: () => track("comment_deleted", { slug }),
     onMutate: (id) => {
+      const removed = locateComment(baseComments, id);
+      const size = removed ? threadSize(removed.comment) : 1;
       setBaseComments((prev) => patchDelete(prev, id));
-      bumpCommentCount(-1);
+      bumpCommentCount(-size);
+      return { removed, size };
     },
-    onError: (error) => {
-      bumpCommentCount(1);
+    onError: (error, _id, context) => {
+      const removed = context?.removed;
+      if (removed) setBaseComments((prev) => patchRestore(prev, removed));
+      bumpCommentCount(context?.size ?? 1);
       typedToast(classifyError(error.message), error.message);
     },
   });
@@ -329,10 +368,7 @@ export function PostEngagement({
     [currentUserId, baseComments, likeComment],
   );
 
-  const totalComments = comments.reduce(
-    (acc, c) => acc + 1 + c.replies.length,
-    0,
-  );
+  const totalComments = comments.reduce((acc, c) => acc + threadSize(c), 0);
   const userName = user ? user.fullName || user.username : null;
 
   return (
