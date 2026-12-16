@@ -2,6 +2,7 @@ import { db } from "@repo/db";
 import { projects as projectsTable } from "@repo/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { safeQuery } from "@/lib/safe-query";
 
 export const PROJECTS_CACHE_TAG = "public-projects";
 
@@ -16,7 +17,7 @@ export type Project = {
     sortOrder: number;
 };
 
-export const getPublicProjects = unstable_cache(
+const loadPublicProjects = unstable_cache(
     async (): Promise<Project[]> => {
         return db
             .select({
@@ -36,3 +37,7 @@ export const getPublicProjects = unstable_cache(
     ["public-projects"],
     { revalidate: 3600, tags: [PROJECTS_CACHE_TAG] },
 );
+
+export function getPublicProjects(): Promise<Project[]> {
+    return safeQuery("getPublicProjects", loadPublicProjects, []);
+}

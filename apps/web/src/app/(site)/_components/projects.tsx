@@ -27,7 +27,6 @@ import type { Route } from "next";
 import { Suspense } from "react";
 import { InlineArt } from "@repo/ui/art/inline-art";
 import { getPublicProjects } from "@/lib/projects";
-import { unstable_rethrow } from "next/navigation";
 
 export async function ProjectGrid({
   headingLevel = "h2",
@@ -36,14 +35,7 @@ export async function ProjectGrid({
   headingLevel?: "h2" | "h3";
   limit?: number;
 }) {
-  let projects: Awaited<ReturnType<typeof getPublicProjects>>;
-  try {
-    projects = await getPublicProjects();
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("Failed to load public projects:", error);
-    projects = [];
-  }
+  const projects = await getPublicProjects();
 
   if (projects.length === 0) {
     return (

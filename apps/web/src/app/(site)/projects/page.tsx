@@ -14,7 +14,6 @@ import { buildMeta } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPublicProjects } from "@/lib/projects";
-import { unstable_rethrow } from "next/navigation";
 
 export const metadata: Metadata = buildMeta({
   title: "Projects",
@@ -27,12 +26,7 @@ export const metadata: Metadata = buildMeta({
 });
 
 async function ProjectsArt() {
-  let titles: string[] = [];
-  try {
-    titles = (await getPublicProjects()).map((project) => project.title);
-  } catch (error) {
-    unstable_rethrow(error);
-  }
+  const titles = (await getPublicProjects()).map((project) => project.title);
   return <PageArt name="projects" data={titles} />;
 }
 
