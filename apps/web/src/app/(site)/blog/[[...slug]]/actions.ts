@@ -430,7 +430,7 @@ export async function togglePinComment(
         const updated = await db
             .update(blogComments)
             .set({ isPinned: sql`not ${blogComments.isPinned}`, updatedAt: new Date() })
-            .where(eq(blogComments.id, commentId))
+            .where(and(eq(blogComments.id, commentId), eq(blogComments.isDeleted, false)))
             .returning({ id: blogComments.id });
 
         if (updated.length === 0) return { success: false, error: "Comment not found." };

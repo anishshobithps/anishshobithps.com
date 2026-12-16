@@ -18,6 +18,7 @@ import {
   type AnalyticsWindow,
 } from "@/lib/admin-analytics/range";
 import { safeQuery } from "@/lib/safe-query";
+import { liveComment } from "@/lib/live-comment";
 
 const MOOD_LABELS: Record<string, string> = {
   terrible: "Not for me",
@@ -116,7 +117,6 @@ async function loadContentAnalytics(
   window: AnalyticsWindow,
 ): Promise<ContentAnalytics> {
   const { from, previousFrom } = window;
-  const liveComment = eq(blogComments.isDeleted, false);
   const liveEntry = eq(guestbookEntries.isDeleted, false);
 
   const [

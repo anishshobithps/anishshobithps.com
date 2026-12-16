@@ -14,6 +14,7 @@ import type { ActionResult } from "@repo/core/action-result";
 import { getClerkUserMap, resolveUser } from "@/lib/clerk-users";
 import { PROJECTS_CACHE_TAG } from "@/lib/projects";
 import { safeQuery } from "@/lib/safe-query";
+import { liveComment } from "@/lib/live-comment";
 import { projectInputSchema, type ProjectInput } from "@repo/core/projects-schema";
 import { RESUME_CACHE_TAG } from "@/lib/resume";
 import { asc, desc, eq, sql } from "drizzle-orm";
@@ -94,7 +95,7 @@ async function loadAdminComments(): Promise<AdminCommentRow[]> {
         .from(blogComments)
         .leftJoin(blogPosts, eq(blogComments.postId, blogPosts.id))
         .leftJoin(blogCommentLikes, eq(blogComments.id, blogCommentLikes.commentId))
-        .where(eq(blogComments.isDeleted, false))
+        .where(liveComment)
         .groupBy(blogComments.id, blogPosts.slug)
         .orderBy(desc(blogComments.createdAt));
 

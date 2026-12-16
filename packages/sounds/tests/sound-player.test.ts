@@ -97,6 +97,16 @@ describe("sound player", () => {
     expect(engine.getAudioContext).not.toHaveBeenCalled();
   });
 
+  it("plays a cue that arrives while the unlock is still resolving", async () => {
+    installBrowser({ enabled: true, volume: 0.6 });
+    const { player } = await load();
+    const unlocking = player.unlockAudio();
+    player.playCue("tap");
+    await unlocking;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(engine.playSound).toHaveBeenCalledTimes(1);
+  });
+
   it("plays a cue at master volume times cue gain once unlocked", async () => {
     installBrowser({ enabled: true, volume: 0.5 });
     const { player } = await load();

@@ -194,7 +194,7 @@ export async function togglePinEntry(
         const updated = await db
             .update(guestbookEntries)
             .set({ isPinned: sql`not ${guestbookEntries.isPinned}`, updatedAt: new Date() })
-            .where(eq(guestbookEntries.id, entryId))
+            .where(and(eq(guestbookEntries.id, entryId), eq(guestbookEntries.isDeleted, false)))
             .returning({ id: guestbookEntries.id });
 
         if (updated.length === 0) return { success: false, error: "Entry not found." };

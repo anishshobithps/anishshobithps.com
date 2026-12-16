@@ -13,6 +13,7 @@ let context: AudioContext | null = null;
 let voices = 0;
 let paletteRequest: Promise<Palette | null> | null = null;
 let warmRequest: Promise<void> | null = null;
+let unlockRequest: Promise<boolean> | null = null;
 const lastPlayed = new Map<CueName, number>();
 
 export function volumeToGain(volume: number) {
@@ -52,25 +53,42 @@ export function preloadSounds() {
   void loadPalette();
 }
 
-export async function unlockAudio() {
-  if (typeof window === "undefined") return false;
-  context ??= getAudioContext();
-  if (isRunning(context)) return true;
+async function resumeContext(audioContext: AudioContext) {
   try {
-    await context.resume();
+    await audioContext.resume();
   } catch {
     return false;
   }
-  const running = isRunning(context);
+  const running = isRunning(audioContext);
   if (running) void warm();
   return running;
 }
 
+export function unlockAudio(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  context ??= getAudioContext();
+  if (isRunning(context)) return Promise.resolve(true);
+  unlockRequest ??= resumeContext(context).finally(() => {
+    unlockRequest = null;
+  });
+  return unlockRequest;
+}
+
 export function playCue(name: CueName) {
   if (typeof document === "undefined" || document.hidden) return;
-  const { enabled, volume } = getSoundPreferences();
-  if (!enabled || !isRunning(context)) return;
+  const { enabled } = getSoundPreferences();
+  if (!enabled) return;
+  if (isRunning(context)) {
+    play(name);
+    return;
+  }
+  void unlockRequest?.then((running) => {
+    if (running) play(name);
+  });
+}
 
+function play(name: CueName) {
+  const { volume } = getSoundPreferences();
   void loadPalette().then((palette) => {
     const cue = palette?.[name];
     if (!cue || voices >= MAX_VOICES) return;

@@ -32,7 +32,7 @@ export default function GlobalError({ reset }: GlobalErrorProps) {
       timeout = setTimeout(() => {
         setShowLogo(true);
         const hold = 150 + Math.random() * 250;
-        setTimeout(() => {
+        timeout = setTimeout(() => {
           setShowLogo(false);
           schedule();
         }, hold);

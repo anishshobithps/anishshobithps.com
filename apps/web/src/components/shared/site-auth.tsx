@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { hasSessionHint } from "@/lib/session-hint";
 import { track } from "@/lib/analytics/events";
+import { typedToast } from "@/lib/toast";
 import { usePathname } from "next/navigation";
 import {
   cloneElement,
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -48,9 +50,26 @@ interface SiteAuth {
   preload: () => void;
 }
 
-const ClerkBridge = dynamic(() => import("@/components/shared/clerk-bridge"), {
-  ssr: false,
-});
+export interface BridgeProps {
+  publish: (state: BridgeState | null) => void;
+  onFail: () => void;
+}
+
+const LOAD_TIMEOUT_MS = 15_000;
+const SIGN_IN_UNAVAILABLE = "Sign-in isn't available right now. Try refreshing the page.";
+
+function BridgeUnavailable({ onFail }: BridgeProps) {
+  useEffect(() => onFail(), [onFail]);
+  return null;
+}
+
+const ClerkBridge = dynamic(
+  () =>
+    import("@/components/shared/clerk-bridge").catch(() => ({
+      default: BridgeUnavailable,
+    })),
+  { ssr: false },
+);
 
 function readSessionHint(): boolean {
   return hasSessionHint(document.cookie);
@@ -83,18 +102,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [requested, setRequested] = useState(false);
   const [bridge, setBridge] = useState<BridgeState | null>(null);
+  const [failed, setFailed] = useState(false);
   const bridgeRef = useRef<BridgeState | null>(null);
+  const failedRef = useRef(false);
   const pendingSignIn = useRef<SignInOptions | null>(null);
 
   const active = requested || (sessionHint && needsAuthUi(pathname));
   const live = active && bridge?.isLoaded ? bridge : null;
+  const loading = active && !bridge?.isLoaded && !failed;
 
   const preload = useCallback(() => setRequested(true), []);
 
-  const publish = useCallback((next: BridgeState) => {
+  const fail = useCallback(() => {
+    failedRef.current = true;
+    setFailed(true);
+    if (pendingSignIn.current) {
+      pendingSignIn.current = null;
+      typedToast("warning", SIGN_IN_UNAVAILABLE);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(fail, LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading, fail]);
+
+  const publish = useCallback((next: BridgeState | null) => {
     bridgeRef.current = next;
     setBridge(next);
-    if (next.isLoaded && pendingSignIn.current) {
+    if (!next?.isLoaded) return;
+    failedRef.current = false;
+    setFailed(false);
+    if (pendingSignIn.current) {
       const options = pendingSignIn.current;
       pendingSignIn.current = null;
       next.openSignIn(options);
@@ -108,26 +148,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       current.openSignIn(options);
       return;
     }
+    if (failedRef.current) {
+      typedToast("warning", SIGN_IN_UNAVAILABLE);
+      return;
+    }
     pendingSignIn.current = options ?? {};
     setRequested(true);
   }, []);
 
   const value = useMemo<SiteAuth>(
     () => ({
-      isLoaded: live ? true : !sessionHint,
+      isLoaded: live ? true : failed || !sessionHint,
       isSignedIn: live ? live.isSignedIn : false,
       user: live ? live.user : null,
       signOut: live ? live.signOut : signOutUnavailable,
       openSignIn,
       preload,
     }),
-    [live, sessionHint, openSignIn, preload],
+    [live, failed, sessionHint, openSignIn, preload],
   );
 
   return (
     <AuthContext.Provider value={value}>
       {children}
-      {active && <ClerkBridge publish={publish} />}
+      {active && <ClerkBridge publish={publish} onFail={fail} />}
     </AuthContext.Provider>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@repo/ui/components/button";
 import { cn } from "@repo/ui/lib/cn";
 import { formatTimeInZone, getHourInZone, getZoneOffsetHours, statusForHour } from "@repo/core/date";
@@ -59,6 +59,7 @@ export function LocationTag({
   timezone = "Asia/Kolkata",
 }: LocationTagProps) {
   const [isActive, setIsActive] = useState(false);
+  const lastPointer = useRef("");
   const [time, setTime] = useState({
     current: "",
     offset: "",
@@ -100,10 +101,23 @@ export function LocationTag({
       variant="secondary"
       size="sm"
       aria-pressed={isActive}
-      onClick={() => setIsActive((prev) => !prev)}
-      onMouseEnter={() => setIsActive(true)}
-      onMouseLeave={() => setIsActive(false)}
-      onFocus={() => setIsActive(true)}
+      onPointerDown={(event) => {
+        lastPointer.current = event.pointerType;
+      }}
+      onClick={(event) => {
+        if (event.detail === 0 || lastPointer.current !== "mouse") {
+          setIsActive((prev) => !prev);
+        }
+      }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setIsActive(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setIsActive(false);
+      }}
+      onFocus={(event) => {
+        if (event.currentTarget.matches(":focus-visible")) setIsActive(true);
+      }}
       onBlur={() => setIsActive(false)}
       aria-label={
         time.current

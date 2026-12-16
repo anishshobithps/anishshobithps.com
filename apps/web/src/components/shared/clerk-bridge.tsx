@@ -2,12 +2,14 @@
 
 import { ClerkProvider, useClerk, useUser } from "@clerk/nextjs";
 import { useEffect } from "react";
-import type { BridgeState } from "@/components/shared/site-auth";
+import type { BridgeProps } from "@/components/shared/site-auth";
 import { syncIdentity, track } from "@/lib/analytics/events";
 
-function Publisher({ publish }: { publish: (state: BridgeState) => void }) {
+function Publisher({ publish }: Pick<BridgeProps, "publish">) {
   const { user, isSignedIn, isLoaded } = useUser();
   const clerk = useClerk();
+
+  useEffect(() => () => publish(null), [publish]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -43,11 +45,7 @@ function Publisher({ publish }: { publish: (state: BridgeState) => void }) {
   return null;
 }
 
-export default function ClerkBridge({
-  publish,
-}: {
-  publish: (state: BridgeState) => void;
-}) {
+export default function ClerkBridge({ publish }: BridgeProps) {
   return (
     <ClerkProvider>
       <Publisher publish={publish} />
