@@ -23,6 +23,16 @@ import {
 } from "@repo/ui/components/card";
 import { cn } from "@repo/ui/lib/cn";
 
+function entranceClassName({ variant, position }: HeadlessConsentBannerState) {
+  if (variant === "wall") {
+    return "transition-[scale,opacity] duration-250 ease-out starting:scale-97 starting:opacity-0";
+  }
+  return cn(
+    "transition-[translate,opacity] duration-400 ease-drawer starting:opacity-0",
+    position.startsWith("top") ? "starting:-translate-y-full" : "starting:translate-y-full",
+  );
+}
+
 function placementClassName({
   variant,
   position,
@@ -79,7 +89,7 @@ function ConsentBannerContent({ className }: { className?: string }) {
   return (
     <>
       {banner.blocking && (
-        <div className="fixed inset-0 z-(--z-header) bg-black/10" />
+        <div className="fixed inset-0 z-(--z-header) bg-black/10 transition-opacity duration-250 ease-out starting:opacity-0" />
       )}
       <section
         ref={ref}
@@ -92,6 +102,7 @@ function ConsentBannerContent({ className }: { className?: string }) {
         className={cn(
           "fixed z-(--z-header) flex flex-col outline-none",
           placementClassName(banner),
+          entranceClassName(banner),
           className,
         )}
       >

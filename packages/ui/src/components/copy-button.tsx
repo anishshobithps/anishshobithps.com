@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "@repo/ui/components/button";
 import { CheckIcon, CopyIcon, LinkIcon } from "@repo/ui/icons";
+import { cn } from "@repo/ui/lib/cn";
 
 interface CopyButtonProps {
   label: string;
@@ -10,6 +11,19 @@ interface CopyButtonProps {
   getValue: () => string | undefined;
   icon?: "copy" | "link";
   className?: string;
+}
+
+const swapIcon = "col-start-1 row-start-1 transition-[opacity,scale,filter] duration-150 ease-out";
+const swapHidden = "scale-80 opacity-0 blur-xs motion-reduce:scale-100 motion-reduce:blur-none";
+
+function CopyStateIcon({ copied, icon = "copy" }: { copied: boolean; icon?: "copy" | "link" }) {
+  const Idle = icon === "link" ? LinkIcon : CopyIcon;
+  return (
+    <span aria-hidden="true" className="grid place-items-center">
+      <Idle className={cn(swapIcon, copied && swapHidden)} />
+      <CheckIcon className={cn(swapIcon, !copied && swapHidden)} />
+    </span>
+  );
 }
 
 function CopyButton({ label, copiedLabel, getValue, icon = "copy", className }: CopyButtonProps) {
@@ -21,7 +35,6 @@ function CopyButton({ label, copiedLabel, getValue, icon = "copy", className }: 
     return () => clearTimeout(id);
   }, [copied]);
 
-  const Icon = copied ? CheckIcon : icon === "link" ? LinkIcon : CopyIcon;
 
   return (
     <Button
@@ -42,9 +55,9 @@ function CopyButton({ label, copiedLabel, getValue, icon = "copy", className }: 
         }
       }}
     >
-      <Icon aria-hidden="true" />
+      <CopyStateIcon copied={copied} icon={icon} />
     </Button>
   );
 }
 
-export { CopyButton };
+export { CopyButton, CopyStateIcon };

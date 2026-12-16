@@ -83,6 +83,8 @@ export const GuestbookEntry = memo(function GuestbookEntry({
         "transition-colors duration-150 hover:bg-surface-hover",
         liProps.className,
         entry.isPinned && "bg-surface-pinned",
+        isOptimistic &&
+          "transition-[color,background-color,opacity,translate] duration-250 ease-out starting:-translate-y-1.5 starting:opacity-0",
       )}
     >
       {entry.isPinned && (

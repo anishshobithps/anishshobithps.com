@@ -1,11 +1,26 @@
 "use client";
 
+import { animate, type AnimationPlaybackControls } from "motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Point = { x: number; y: number };
 
 const MARGIN = 16;
 const DRAG_THRESHOLD = 6;
+const STRETCH_LIMIT = 24;
+
+function stretchFor(overshoot: number) {
+  if (overshoot === 0) return 0;
+  return (
+    Math.sign(overshoot) *
+    STRETCH_LIMIT *
+    (1 - Math.exp(-Math.abs(overshoot) / STRETCH_LIMIT))
+  );
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -21,6 +36,8 @@ export function useDraggable(storageKey: string, size: number) {
   const [position, setPosition] = useState<Point | null>(null);
   const [dragging, setDragging] = useState(false);
   const moved = useRef(false);
+  const stretch = useRef<Point>({ x: 0, y: 0 });
+  const settle = useRef<AnimationPlaybackControls | null>(null);
   const gesture = useRef({
     pointerId: -1,
     startX: 0,
@@ -61,6 +78,10 @@ export function useDraggable(storageKey: string, size: number) {
     (event: React.PointerEvent<HTMLElement>) => {
       if (event.button !== 0) return;
       event.currentTarget.setPointerCapture(event.pointerId);
+      settle.current?.stop();
+      settle.current = null;
+      stretch.current = { x: 0, y: 0 };
+      event.currentTarget.style.transform = "";
       moved.current = false;
       gesture.current = {
         pointerId: event.pointerId,
@@ -85,9 +106,15 @@ export function useDraggable(storageKey: string, size: number) {
 
       moved.current = true;
       setDragging(true);
-      setPosition(
-        clampToViewport({ x: state.originX + dx, y: state.originY + dy }, size),
-      );
+      const target = { x: state.originX + dx, y: state.originY + dy };
+      const clamped = clampToViewport(target, size);
+      setPosition(clamped);
+      if (prefersReducedMotion()) return;
+      stretch.current = {
+        x: stretchFor(target.x - clamped.x),
+        y: stretchFor(target.y - clamped.y),
+      };
+      event.currentTarget.style.transform = `translate(${stretch.current.x}px, ${stretch.current.y}px)`;
     },
     [size],
   );
@@ -98,6 +125,23 @@ export function useDraggable(storageKey: string, size: number) {
       if (state.pointerId !== event.pointerId) return;
       gesture.current.pointerId = -1;
       setDragging(false);
+      const element = event.currentTarget;
+      const { x, y } = stretch.current;
+      stretch.current = { x: 0, y: 0 };
+      if (x !== 0 || y !== 0) {
+        settle.current = animate(1, 0, {
+          type: "spring",
+          duration: 0.5,
+          bounce: 0.2,
+          onUpdate: (progress) => {
+            element.style.transform = `translate(${x * progress}px, ${y * progress}px)`;
+          },
+          onComplete: () => {
+            element.style.transform = "";
+            settle.current = null;
+          },
+        });
+      }
       setPosition((prev) => {
         if (prev) {
           try {

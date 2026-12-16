@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckIcon, CopyIcon } from "@repo/ui/icons";
+import { CopyStateIcon } from "@repo/ui/components/copy-button";
 import { Button } from "@repo/ui/components/button";
 import { Text } from "@repo/ui/components/typography";
 import { siteConfig } from "@repo/core/site-config";
@@ -49,11 +49,7 @@ export function CopyEmail() {
         aria-label={copied ? "Email copied" : "Copy email address"}
         onClick={async () => setCopied(await copyEmail("contact"))}
       >
-        {copied ? (
-          <CheckIcon aria-hidden="true" />
-        ) : (
-          <CopyIcon aria-hidden="true" />
-        )}
+        <CopyStateIcon copied={copied} />
       </Button>
     </div>
   );

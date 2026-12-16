@@ -53,53 +53,52 @@ function ConsentVendors({ category }: { category: AllConsentNames }) {
           className="size-4 shrink-0 text-muted-foreground transition-transform group-data-open:rotate-180"
         />
       </CollapsibleTrigger>
-      <CollapsibleContent
-        aria-label={title}
-        className="grid gap-3 border-t px-3 py-3 text-start"
-      >
-        {!categoryOn && (
-          <Text variant="caption">{copy.disabledByCategory}</Text>
-        )}
-        {vendors.map((vendor) => {
-          const name = vendor.name ?? vendor.id;
-          const nameId = `${id}-${vendor.id}-name`;
-          return (
-            <div key={vendor.id} className="grid gap-1">
-              <div className="flex items-center justify-between gap-4">
-                <Text variant="small" as="span" id={nameId}>
-                  {name}
-                </Text>
-                {vendor.disabled !== true && (
-                  <Switch
-                    size="sm"
-                    aria-label={copy.switchLabel.replace("{vendor}", name)}
-                    aria-describedby={nameId}
-                    checked={draft.vendors[vendor.id] ?? true}
-                    disabled={!categoryOn}
-                    onCheckedChange={(checked) =>
-                      draft.setVendor(vendor.id, checked)
-                    }
-                  />
+      <CollapsibleContent aria-label={title} className="text-start">
+        <div className="grid gap-3 border-t px-3 py-3">
+          {!categoryOn && (
+            <Text variant="caption">{copy.disabledByCategory}</Text>
+          )}
+          {vendors.map((vendor) => {
+            const name = vendor.name ?? vendor.id;
+            const nameId = `${id}-${vendor.id}-name`;
+            return (
+              <div key={vendor.id} className="grid gap-1">
+                <div className="flex items-center justify-between gap-4">
+                  <Text variant="small" as="span" id={nameId}>
+                    {name}
+                  </Text>
+                  {vendor.disabled !== true && (
+                    <Switch
+                      size="sm"
+                      aria-label={copy.switchLabel.replace("{vendor}", name)}
+                      aria-describedby={nameId}
+                      checked={draft.vendors[vendor.id] ?? true}
+                      disabled={!categoryOn}
+                      onCheckedChange={(checked) =>
+                        draft.setVendor(vendor.id, checked)
+                      }
+                    />
+                  )}
+                </div>
+                {vendor.description && (
+                  <Text variant="caption">{vendor.description}</Text>
+                )}
+                {vendor.privacyPolicyUrl && (
+                  <Text variant="caption" asChild>
+                    <a
+                      href={vendor.privacyPolicyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit underline underline-offset-4 hover:text-foreground"
+                    >
+                      {copy.privacyPolicy}
+                    </a>
+                  </Text>
                 )}
               </div>
-              {vendor.description && (
-                <Text variant="caption">{vendor.description}</Text>
-              )}
-              {vendor.privacyPolicyUrl && (
-                <Text variant="caption" asChild>
-                  <a
-                    href={vendor.privacyPolicyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-fit underline underline-offset-4 hover:text-foreground"
-                  >
-                    {copy.privacyPolicy}
-                  </a>
-                </Text>
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );

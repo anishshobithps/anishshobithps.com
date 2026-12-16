@@ -29,7 +29,7 @@ import { Spinner } from "@repo/ui/components/spinner";
 import { cn } from "@repo/ui/lib/cn";
 import { timeAgo } from "@repo/core/date";
 import { SignInTrigger } from "@/components/shared/site-auth";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 const COMMENT_MAX_LENGTH = 1000;
 const MAX_DEPTH = 2;
@@ -64,12 +64,6 @@ export function CommentCard({
   const isRoot = depth === 0;
   const isPinnedRoot = comment.isPinned && isRoot;
 
-  useEffect(() => {
-    if (replying && replyRef.current) {
-      replyRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [replying]);
-
   return (
     <li
       {...liProps}
@@ -77,7 +71,8 @@ export function CommentCard({
         "relative",
         liProps.className,
         isPinnedRoot && "bg-surface-pinned",
-        isOptimistic && "opacity-70",
+        isOptimistic &&
+          "opacity-70 transition-[opacity,translate] duration-250 ease-out starting:-translate-y-1.5 starting:opacity-0",
       )}
       aria-busy={isOptimistic || undefined}
     >
@@ -144,6 +139,9 @@ export function CommentCard({
             <Collapsible
               open={replying}
               onOpenChange={setReplying}
+              onOpenChangeComplete={(open) => {
+                if (open) replyRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }}
               disabled={isPending}
               className="contents"
             >
@@ -207,28 +205,33 @@ export function CommentCard({
               <CollapsiblePanel
                 ref={replyRef}
                 aria-busy={isPending || undefined}
-                className={cn("pt-3", isPending && "pointer-events-none opacity-70")}
+                className={cn(
+                  "overflow-hidden h-(--collapsible-panel-height) transition-[height,opacity] duration-200 ease-out data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0 data-ending-style:duration-150 -mx-1 -mb-1 px-1",
+                  isPending && "pointer-events-none opacity-70",
+                )}
               >
-                <Composer
-                  maxLength={COMMENT_MAX_LENGTH}
-                  placeholder={`Reply to ${comment.user.name}…`}
-                  submitLabel="Reply"
-                  ariaLabel="Write a reply"
-                  rows={2}
-                  autoFocus
-                  maxHeight={240}
-                  disabled={isPending}
-                  onSubmit={(body) =>
-                    new Promise<boolean>((resolve) => {
-                      startTransition(async () => {
-                        const ok = await onReply(comment.id, body);
-                        if (ok) setReplying(false);
-                        resolve(ok);
-                      });
-                    })
-                  }
-                  onCancel={() => setReplying(false)}
-                />
+                <div className="pt-3 pb-1">
+                  <Composer
+                    maxLength={COMMENT_MAX_LENGTH}
+                    placeholder={`Reply to ${comment.user.name}…`}
+                    submitLabel="Reply"
+                    ariaLabel="Write a reply"
+                    rows={2}
+                    autoFocus
+                    maxHeight={240}
+                    disabled={isPending}
+                    onSubmit={(body) =>
+                      new Promise<boolean>((resolve) => {
+                        startTransition(async () => {
+                          const ok = await onReply(comment.id, body);
+                          if (ok) setReplying(false);
+                          resolve(ok);
+                        });
+                      })
+                    }
+                    onCancel={() => setReplying(false)}
+                  />
+                </div>
               </CollapsiblePanel>
             </Collapsible>
           </div>
