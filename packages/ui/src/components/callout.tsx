@@ -36,7 +36,7 @@ const bar = cva("w-0.5 shrink-0 rounded-sm", {
   },
 });
 
-const glyph = cva("mt-0.5 size-4.5 shrink-0", {
+const glyph = cva("size-4.5 shrink-0", {
   variants: {
     tone: {
       info: "text-(--brand-text)",
@@ -44,6 +44,10 @@ const glyph = cva("mt-0.5 size-4.5 shrink-0", {
       warning: "text-warning-foreground",
       error: "text-destructive",
       success: "text-(--color-available)",
+    },
+    titled: {
+      true: "mt-px",
+      false: "mt-1.25",
     },
   },
 });
@@ -65,9 +69,9 @@ function Callout({ type = "info", title, children }: CalloutProps) {
       className="my-6 flex gap-2.5 rounded-xl border bg-card p-3 ps-1.5 text-card-foreground"
     >
       <span aria-hidden="true" className={bar({ tone })} />
-      <Icon aria-hidden="true" weight="fill" className={glyph({ tone })} />
+      <Icon aria-hidden="true" weight="fill" className={glyph({ tone, titled: Boolean(title) })} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        {title && <Text variant="title">{title}</Text>}
+        {title && <Text as="span" variant="title">{title}</Text>}
         <div className="text-muted-foreground prose-no-margin empty:hidden">{children}</div>
       </div>
     </aside>
