@@ -3,6 +3,15 @@ title: Making My Resume Machine-Readable
 description: How I treated my resume like production software, tuning content, structure, metadata, and accessibility so that ATS systems, AI models, and other machines parse it correctly.
 date: 2026-03-07
 updates:
+  - date: 2026-12-22
+    kind: correction
+    note: I said hyperxmp adds the MarkInfo entry for you. It doesn't, and a PDF without tags shouldn't claim to have them, so I took that line out of the pdfcatalog block. The title bar setting now comes from one line in hypersetup.
+  - date: 2026-12-22
+    kind: addition
+    note: I added a section on testing the PDF against 16 open source parsers, and one on the second copy I build for job portals.
+  - date: 2026-12-22
+    kind: edit
+    note: The header links now carry the real address in the font itself, because half the text engines I tested ignored the old method. The Dockerfile pins its downloads, the workflow tests before it releases, and the metadata and both JSON files match the refreshed resume.
   - date: 2026-10-24
     kind: edit
     note: I refreshed the resume itself and brought the schema.json and resume.json in this post back in line with the repo. The Dockerfile also runs tlmgr update before it installs anything.
@@ -36,7 +45,7 @@ tags:
 links:
     - url: https://github.com/anishshobithps/resume
       label: Resume source
-      note: The LaTeX source, Dockerfile, embedded JSON files and the GitHub Actions workflow this post walks through.
+      note: The LaTeX source, Dockerfile, embedded JSON files, parser tests and GitHub Actions workflows this post walks through.
       featured: true
     - url: https://exiftool.org/
       label: exiftool
@@ -166,16 +175,18 @@ Here's the full `\hypersetup` block in <TypographyMark>main.tex</TypographyMark>
 ```latex
 \hypersetup{
   pdftitle={Anish Shobith P S},
+  pdfdisplaydoctitle=true,
   pdfauthor={Anish Shobith P S},
   pdfauthortitle={Software Engineer},
   pdfsubject={Software Engineer and Open Source Developer Resume - TypeScript, React, Next.js, Node.js},
   pdfkeywords={
-    JavaScript, TypeScript, Python, C++, Go,
-    React, Next.js, Astro, Tailwind CSS, shadcn/ui,
-    Node.js, Bun, REST, Server-Sent Events, Redis,
-    PostgreSQL, Neon, Drizzle, Docker, CI/CD, Vite, Git,
-    Software Engineer, SDE, Full Stack, Frontend, Backend,
-    Developer Advocate, Open Source, DevRel,
+    TypeScript, JavaScript, Python, SQL, C++, Bash, HTML, CSS, Go,
+    React, Next.js, Astro, Tailwind CSS, shadcn/ui, Design Systems, Accessibility, WXT, Manifest V3,
+    Node.js, REST, Distributed Systems, PostgreSQL, MongoDB, Redis, Drizzle, Protocol Buffers,
+    LLM Agents, Gemini API, ElevenLabs,
+    Git, Docker, CI/CD, Linux, Playwright, Vitest,
+    OWASP Top 10, Threat Modeling, Metasploit, John the Ripper, Networking, Packet Tracer,
+    Software Engineer, SDE, Full Stack, Frontend, Backend, Open Source, Cybersecurity,
     Mangaluru, India, Open to Work,
     n10nce, anishshobithps
   },
@@ -231,7 +242,7 @@ The <TypographyMark>pdforcid</TypographyMark> key is only supported in newer ver
 
 I also tried to manually embed a raw XMP stream using <TypographyMark>\pdfcatalog</TypographyMark> with inline XML, attempting to add Dublin Core, FOAF, vCard, PRISM, and Schema.org namespaces directly into the XMP packet. It caused a fatal compile error because pdflatex sees the angle brackets in the XML and tries to interpret them as LaTeX commands.
 
-The correct approach is to let <TypographyMark>hyperxmp</TypographyMark> handle the XMP stream entirely. The <TypographyMark>\pdfcatalog</TypographyMark> block should only contain valid PDF primitive syntax: viewer preferences, language tags, mark info. No XML. The correct block is:
+The correct approach is to let <TypographyMark>hyperxmp</TypographyMark> handle the XMP stream entirely. The <TypographyMark>\pdfcatalog</TypographyMark> block should only contain valid PDF primitive syntax: viewer preferences and language tags. No XML. The correct block is:
 
 ```latex
 \pdfcatalog{
@@ -242,14 +253,13 @@ The correct approach is to let <TypographyMark>hyperxmp</TypographyMark> handle 
     /CenterWindow false
     /PrintScaling /None
   >>
-  /MarkInfo << /Marked true >>
 }
 ```
 
 <TypographyMark>/DisplayDocTitle true</TypographyMark> is the important one here, because it's what makes PDF viewers show your name in the title bar instead of the filename[^pdf18]. That was the original problem that started this whole rabbit hole.
 
 <Callout type="info" title="Note">
-Even this `\pdfcatalog` block needs to stay out of main.tex if you want the XMP stream to be written correctly. During debugging I discovered that placing `\pdfcatalog` between `\hypersetup` and `\begin{document}` also silently breaks the XMP output. Move it into formatting.sty or remove it entirely. hyperxmp handles MarkInfo automatically, and the DisplayDocTitle hint is cosmetic.
+Even this `\pdfcatalog` block needs to stay out of main.tex if you want the XMP stream to be written correctly. During debugging I discovered that placing `\pdfcatalog` between `\hypersetup` and `\begin{document}` also silently breaks the XMP output. Move it into formatting.sty or remove it entirely. My resume goes without it, because `pdfdisplaydoctitle=true` in `\hypersetup` writes the same DisplayDocTitle entry and leaves the XMP alone. Leave `/MarkInfo << /Marked true >>` out as well unless your PDF is tagged. Mine isn't, so that entry would claim an accessibility structure the file doesn't have.
 </Callout>
 
 ## The Docker setup, and why it matters
@@ -264,16 +274,27 @@ The repository layout, for reference:
   </Folder>
   <Folder name=".github" defaultOpen>
     <Folder name="workflows" defaultOpen>
+      <File name="builder.yml" />
       <File name="release.yml" />
     </Folder>
+  </Folder>
+  <Folder name="scripts" defaultOpen>
+    <Folder name="ats">
+      <File name="baseline.json" />
+      <File name="docker-bake.hcl" />
+      <File name="grade.py" />
+      <File name="run.sh" />
+    </Folder>
+    <File name="build.sh" />
+    <File name="check.py" />
   </Folder>
   <Folder name="sections">
     <File name="education.tex" />
     <File name="experience.tex" />
     <File name="header.tex" />
+    <File name="leadership.tex" />
     <File name="projects.tex" />
     <File name="skills.tex" />
-    <File name="summary.tex" />
   </Folder>
   <File name="formatting.sty" />
   <File name="main.tex" />
@@ -316,11 +337,17 @@ RUN tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/t
 
 With that in place, <TypographyMark>tlmgr install</TypographyMark> worked against the frozen archive. That Dockerfile built the first version of this resume, and it isn't the one in the repo now. Later I rebuilt the image on TinyTeX[^tinytex], a small TeX Live distribution, on top of <TypographyMark>debian:bookworm-slim</TypographyMark>, and the pin to the 2025 archive is gone.
 
-The version skew came back anyway. The TinyTeX installer ships its own <TypographyMark>tlmgr</TypographyMark>, the rolling repository moves past it, and <TypographyMark>tlmgr install</TypographyMark> refuses to run. So the Dockerfile runs <TypographyMark>tlmgr update --self</TypographyMark> before it installs anything. I also download the installer to a file instead of piping it into a shell, so a failed download stops the build before anything runs. The image is amd64-only, pinned with a <TypographyMark>PLATFORM</TypographyMark> build argument. The full Dockerfile:
+The version skew came back anyway. TinyTeX ships its own <TypographyMark>tlmgr</TypographyMark>, the rolling repository moves past it, and <TypographyMark>tlmgr install</TypographyMark> refuses to run. Running <TypographyMark>tlmgr update --self</TypographyMark> first got me past the error, but the image still depended on whatever the repository held that day.
+
+So now the downloads that shape the PDF are pinned. The Debian image is fixed by digest, the TinyTeX release by version and checksum, and the package repository points at a dated snapshot on <TypographyMark>texlive.info</TypographyMark>. A rebuild months from now installs the same TeX packages, and a bad download fails the checksum before anything runs. The image is amd64-only, set with a <TypographyMark>PLATFORM</TypographyMark> build argument. The full Dockerfile:
 
 ```dockerfile
 ARG PLATFORM=linux/amd64
-FROM --platform=${PLATFORM} debian:bookworm-slim
+FROM --platform=${PLATFORM} debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+
+ARG TINYTEX_VERSION=2026.12
+ARG TINYTEX_SHA256=9de970c52b87b7287eca8158e27d9d857e21e5a8ac1cc9fa35efa20e894a1ca4
+ARG TLNET_SNAPSHOT=2026/12/15
 
 ENV PATH="/root/.TinyTeX/bin/x86_64-linux:${PATH}"
 
@@ -330,15 +357,16 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       wget xz-utils perl ca-certificates fontconfig gnupg && \
     rm -rf /var/lib/apt/lists/* && \
-    wget -qO /tmp/install-tinytex.sh "https://yihui.org/tinytex/install-bin-unix.sh" && \
-    sh /tmp/install-tinytex.sh && \
-    rm /tmp/install-tinytex.sh && \
+    wget -qO /tmp/tinytex.tar.xz \
+      "https://github.com/rstudio/tinytex-releases/releases/download/v${TINYTEX_VERSION}/TinyTeX-1-linux-x86_64-v${TINYTEX_VERSION}.tar.xz" && \
+    echo "${TINYTEX_SHA256}  /tmp/tinytex.tar.xz" | sha256sum -c - && \
+    tar -xf /tmp/tinytex.tar.xz -C /root && \
+    rm /tmp/tinytex.tar.xz && \
+    tlmgr option repository "https://texlive.info/tlnet-archive/${TLNET_SNAPSHOT}/tlnet" && \
     tlmgr update --self && \
     tlmgr install \
-      enumitem titlesec xcharter xcharter-math fontaxes mweights carlisle etoolbox \
-      xstring geometry fancyhdr xkeyval microtype hyperxmp \
-      datetime2 datetime2-english embedfile accsupp && \
-    tlmgr path add
+      enumitem titlesec xcharter fontaxes mweights carlisle etoolbox \
+      xstring geometry xkeyval microtype hyperxmp embedfile
 
 WORKDIR /data
 ENTRYPOINT ["pdflatex"]
@@ -350,19 +378,16 @@ Here's why each package is included:
 
 - <TypographyMark>enumitem</TypographyMark>: fine-grained control over list spacing and indentation
 - <TypographyMark>titlesec</TypographyMark>: custom section heading formatting
-- <TypographyMark>xcharter</TypographyMark> + <TypographyMark>xcharter-math</TypographyMark> + <TypographyMark>fontaxes</TypographyMark>: the XCharter font family, an extension of Charter, which renders cleanly at small sizes and survives PDF text extraction better than many alternatives
+- <TypographyMark>xcharter</TypographyMark> + <TypographyMark>fontaxes</TypographyMark>: the XCharter font family, an extension of Charter, which renders cleanly at small sizes and survives PDF text extraction better than many alternatives
 - <TypographyMark>mweights</TypographyMark>: support for multiple weights in a font family, added in the TinyTeX rebuild
 - <TypographyMark>carlisle</TypographyMark>: David Carlisle's bundle of small LaTeX packages, also added in the TinyTeX rebuild
 - <TypographyMark>etoolbox</TypographyMark>: LaTeX programming utilities used by several other packages
 - <TypographyMark>xstring</TypographyMark>: string manipulation, used for the <TypographyMark>\shorturl</TypographyMark> command that strips <TypographyMark>https://</TypographyMark> from displayed URLs
 - <TypographyMark>geometry</TypographyMark>: page margin control
-- <TypographyMark>fancyhdr</TypographyMark>: header/footer control (used to suppress headers on a single-page document)
 - <TypographyMark>xkeyval</TypographyMark>: key-value option parsing, dependency of xcharter
 - <TypographyMark>microtype</TypographyMark>: micro-typographic refinements: character protrusion and font expansion, which improve text justification and make the document look less like it was typeset by a machine
 - <TypographyMark>hyperxmp</TypographyMark>: XMP metadata embedding, the core of all this
-- <TypographyMark>datetime2</TypographyMark> + <TypographyMark>datetime2-english</TypographyMark>: proper ISO 8601 date formatting, used elsewhere in the document
 - <TypographyMark>embedfile</TypographyMark>: embeds arbitrary files as PDF attachments using the spec-compliant PDF name tree method
-- <TypographyMark>accsupp</TypographyMark>[^accsupp]: attaches replacement text to a piece of the page, which the header links use (see part 3 below)
 
 One important note on rebuild strategy: always use <TypographyMark>--no-cache</TypographyMark> when rebuilding after Dockerfile changes, and if the image still behaves oddly, remove it explicitly first:
 
@@ -632,6 +657,8 @@ The correct package for proper spec-compliant embedding is <TypographyMark>embed
 
 ### schema.json
 
+I trimmed both files here to keep them readable. The copies in the repo also list every skill, highlight and project description.
+
 ```json
 {
   "@context": "https://schema.org",
@@ -655,30 +682,35 @@ The correct package for proper spec-compliant embedding is <TypographyMark>embed
         "addressRegion": "Karnataka",
         "addressCountry": "IN"
       },
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "Manipal School of Information Sciences",
+        "url": "https://www.manipal.edu/msis-manipal"
+      },
       "alumniOf": [
-        {
-          "@type": "CollegeOrUniversity",
-          "name": "Manipal School of Information Sciences",
-          "url": "https://www.manipal.edu/msis-manipal"
-        },
         {
           "@type": "CollegeOrUniversity",
           "name": "St Joseph Engineering College",
           "url": "https://sjec.ac.in"
         }
       ],
+      "award": [
+        "Finalist, Wispr Flow Hackathon",
+        "Winner, Devhost 2024 Hackathon",
+        "2nd Place, SJEC Premier Hackathon"
+      ],
       "hasOccupation": [
         {
           "@type": "Occupation",
           "name": "Open Source Developer",
-          "alternateName": ["Open Source Maintainer", "Open Source Contributor", "Software Developer"],
-          "occupationLocation": { "@type": "Place", "name": "Hybrid" },
-          "startDate": "2023-01"
+          "alternateName": ["Open Source Contributor", "Software Developer"],
+          "startDate": "2020-01"
         },
         {
           "@type": "Occupation",
           "name": "Software Engineer Intern",
           "alternateName": ["SDE Intern", "Software Engineer Intern", "Developer Intern"],
+          "occupationLocation": { "@type": "City", "name": "Bengaluru" },
           "hiringOrganization": {
             "@type": "Organization",
             "name": "Zenduty",
@@ -701,6 +733,9 @@ The correct package for proper spec-compliant embedding is <TypographyMark>embed
     },
     {
       "@type": "CreativeWork",
+      "@id": "https://anishshobithps.com/resume",
+      "name": "Anish Shobith P S - Resume",
+      "about": { "@id": "https://anishshobithps.com" },
       "hasPart": [
         {
           "@type": "ItemList",
@@ -711,6 +746,11 @@ The correct package for proper spec-compliant embedding is <TypographyMark>embed
           "@type": "ItemList",
           "name": "Education",
           "alternateName": ["Academic Background", "Qualifications", "Academic History"]
+        },
+        {
+          "@type": "ItemList",
+          "name": "Leadership and Awards",
+          "alternateName": ["Leadership", "Achievements", "Awards", "Volunteering"]
         },
         {
           "@type": "ItemList",
@@ -742,7 +782,7 @@ One Schema.org gotcha worth knowing: <TypographyMark>copyrightYear</TypographyMa
     "label": "Software Engineer",
     "email": "anish.shobith19@gmail.com",
     "url": "https://anishshobithps.com",
-    "summary": "Software engineer and open source developer building full-stack web applications and developer tools with TypeScript, React, Next.js, and Node.js.",
+    "summary": "Software engineer and open source developer building full-stack web applications and developer tools with TypeScript, React, Next.js, and Node.js, currently pursuing a master's degree in cyber security.",
     "location": {
       "city": "Mangaluru",
       "region": "Karnataka",
@@ -759,8 +799,7 @@ One Schema.org gotcha worth knowing: <TypographyMark>copyrightYear</TypographyMa
       "name": "Independent",
       "position": "Open Source Developer",
       "url": "https://anishshobithps.com",
-      "startDate": "2023-01",
-      "location": "Hybrid"
+      "startDate": "2020-01"
     },
     {
       "name": "Zenduty (Xurrent)",
@@ -777,7 +816,8 @@ One Schema.org gotcha worth knowing: <TypographyMark>copyrightYear</TypographyMa
       "url": "https://www.manipal.edu/msis-manipal",
       "area": "Computer Science and Engineering (Cyber Security)",
       "studyType": "Master of Engineering",
-      "startDate": "2026-07"
+      "startDate": "2026-07",
+      "endDate": "2028-05"
     },
     {
       "institution": "St Joseph Engineering College",
@@ -788,15 +828,58 @@ One Schema.org gotcha worth knowing: <TypographyMark>copyrightYear</TypographyMa
       "endDate": "2024-05"
     }
   ],
+  "volunteer": [
+    {
+      "organization": "SJEC",
+      "position": "Google Developer Student Club Lead",
+      "startDate": "2023-06",
+      "endDate": "2024-06"
+    },
+    {
+      "organization": "Tiara 2024",
+      "position": "Web Lead",
+      "startDate": "2024-03",
+      "endDate": "2024-05"
+    },
+    {
+      "organization": "HackToFuture",
+      "position": "Organizer",
+      "startDate": "2023-04",
+      "endDate": "2023-04"
+    }
+  ],
+  "awards": [
+    { "title": "Finalist, Wispr Flow Hackathon", "date": "2026-12", "awarder": "Scaler and Wispr Flow" },
+    { "title": "Winner, Devhost 2024 Hackathon", "date": "2024-06", "awarder": "Sahyadri Open Source Community" },
+    { "title": "2nd Place, SJEC Premier Hackathon", "date": "2023", "awarder": "St Joseph Engineering College" }
+  ],
   "skills": [
-    { "name": "Languages", "keywords": ["TypeScript", "JavaScript", "Python", "C++", "Go"] },
-    { "name": "Frontend", "keywords": ["React", "Next.js", "Tailwind CSS", "shadcn/ui"] },
-    { "name": "Backend", "keywords": ["Node.js", "REST", "Server-Sent Events"] },
-    { "name": "Data and Tools", "keywords": ["PostgreSQL", "Drizzle", "Docker", "CI/CD", "Vite"] }
+    { "name": "Programming", "keywords": ["TypeScript", "JavaScript", "Python", "SQL", "C++", "Bash", "HTML", "CSS"] },
+    { "name": "Frontend", "keywords": ["React", "Next.js", "Astro", "Tailwind CSS", "shadcn/ui", "Design Systems", "Accessibility"] },
+    { "name": "Backend and Data", "keywords": ["Node.js", "REST", "Distributed Systems", "PostgreSQL", "MongoDB", "Redis", "Drizzle"] },
+    { "name": "AI and Tools", "keywords": ["LLM Agents", "Gemini API", "Git", "Docker", "CI/CD", "Linux", "Playwright", "Vitest"] },
+    { "name": "Security", "keywords": ["OWASP Top 10", "Threat Modeling", "Metasploit", "John the Ripper", "Networking", "Packet Tracer"] }
+  ],
+  "projects": [
+    {
+      "name": "Biga",
+      "url": "https://n10nce.dev/p/biga",
+      "keywords": ["Go", "TypeScript", "Next.js", "PostgreSQL", "Redis", "Protocol Buffers", "Docker"]
+    },
+    {
+      "name": "VoxShield",
+      "url": "https://n10nce.dev/p/voxshield",
+      "keywords": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Drizzle", "Redis"]
+    },
+    {
+      "name": "New Tab Dashboard",
+      "url": "https://n10nce.dev/p/browser",
+      "keywords": ["WXT", "React", "TypeScript", "Tailwind CSS", "Manifest V3"]
+    }
   ],
   "meta": {
     "canonical": "https://anishshobithps.com",
-    "version": "v2.2.0",
+    "version": "v40",
     "lastModified": "2026-10-25"
   }
 }
@@ -822,6 +905,27 @@ In <TypographyMark>main.tex</TypographyMark>, just before `\end{document}`:
 
 The <TypographyMark>afrelationship=&#123;/Supplement&#125;</TypographyMark>
  tag marks these as supplementary files in the PDF spec: metadata companions to the main document rather than replacements or alternatives.
+
+### A copy without the attachments
+
+The attachments have a cost. Apache Tika[^tika], a text extraction library, adds attached files to the page text by default. On my resume, Tika 3.4.0 returned about 18,000 characters, and the same page without the attachments came out at about 3,500. An ATS built on Tika would get my work history followed by pages of raw JSON.
+
+So I build two PDFs from the same source. In <TypographyMark>main.tex</TypographyMark>, both <TypographyMark>\embedfile</TypographyMark> calls sit inside a check:
+
+```latex
+\ifdefined\atscopy\else
+% both \embedfile calls
+\fi
+```
+
+<TypographyMark>scripts/build.sh</TypographyMark> compiles <TypographyMark>main.tex</TypographyMark> as it is for the main file, then again with <TypographyMark>\atscopy</TypographyMark> defined:
+
+```bash
+pdflatex -jobname=Anish_Shobith_P_S_Resume main.tex
+pdflatex -jobname=Anish_Shobith_P_S_Resume_ATS '\def\atscopy{}\input{main}'
+```
+
+The page is the same in both. I share the first one, and the <TypographyMark>_ATS</TypographyMark> copy goes to job portals.
 
 ### Verifying the attachments
 
@@ -871,60 +975,133 @@ Or run it directly in Docker without installing anything locally:
 
 The header of my resume shows <TypographyMark>n10nce.dev/github</TypographyMark> and <TypographyMark>n10nce.dev/linkedin</TypographyMark>, short redirects on a domain I own. They look tidy on the page. A parser that extracts the text only sees those strings, and nothing in them says which site they lead to.
 
-Later I gave each link a second piece of text, stored in the PDF as an `/ActualText` entry. Text extractors, copy and paste, and screen readers that honour it read the replacement and not what's printed. The <TypographyMark>accsupp</TypographyMark> package writes the entry, and I wrapped it in a macro in <TypographyMark>formatting.sty</TypographyMark>:
+My first fix was an `/ActualText` entry on each link, written by the <TypographyMark>accsupp</TypographyMark> package[^accsupp]. It stores a second piece of text behind the printed one, for extractors to read in its place. Not all of them do. I ran the October version of this resume through ten text engines, and five still read the short URL: pypdf, pdfminer.six, pdfplumber, MarkItDown and pdf.js.
+
+So I moved the real address somewhere extractors already look. A font in a PDF carries a `/ToUnicode` map, the table that says which character each glyph stands for. The <TypographyMark>\atslink</TypographyMark> macro prints <TypographyMark>n10nce.dev/github</TypographyMark> letter by letter and gives each letter a share of <TypographyMark>github.com/anishshobithps</TypographyMark>. The first nine letters stand for one character each and the last eight stand for two.
+
+There is a catch. A glyph gets one mapping per font, and the same letter has to mean different things in different places. XCharter ships its letters in several encodings that look alike on the page, so each time a letter repeats, the macro takes the next one from this list in <TypographyMark>formatting.sty</TypographyMark>:
 
 ```latex
-\newcommand{\atslink}[3]{%
-  \href{#1}{\BeginAccSupp{method=pdfstringdef,ActualText={#3}}#2\EndAccSupp{}}%
-}
+\seq_const_from_clist:Nn \c__ats_variants_seq
+  {
+    tlf-ot1, tlf-ly1--base, lf-ot1, lf-ly1--base, lf-t1--base,
+    osf-ot1, tosf-ot1, osf-ly1--base, tosf-ly1--base
+  }
 ```
 
-The three arguments are the link target, the text printed on the page, and the text a parser should read:
+If the list runs out, the build stops with an error. These are the two macros that sit on top:
+
+```latex
+\NewDocumentCommand \atstext { m m }
+  {
+    \mode_leave_vertical:
+    \seq_set_split:Nnn \l__ats_visible_seq { } {#1}
+    \str_set:Ne \l__ats_actual_str {#2}
+    \int_set:Nn \l__ats_left_int { \seq_count:N \l__ats_visible_seq }
+    \seq_map_inline:Nn \l__ats_visible_seq
+      {
+        \int_set:Nn \l__ats_size_int
+          { \int_div_truncate:nn { \str_count:N \l__ats_actual_str } { \l__ats_left_int } }
+        \__ats_glyph:ne {##1} { \str_range:Nnn \l__ats_actual_str { 1 } { \l__ats_size_int } }
+        \str_set:Ne \l__ats_actual_str
+          { \str_range:Nnn \l__ats_actual_str { \l__ats_size_int + 1 } { -1 } }
+        \int_decr:N \l__ats_left_int
+      }
+  }
+
+\NewDocumentCommand \atslink { m m m }
+  { \href {#1} { \atstext {#2} {#3} } }
+```
+
+<LinkCard url="https://github.com/anishshobithps/resume/blob/main/formatting.sty" />
+
+The three arguments of <TypographyMark>\atslink</TypographyMark> are the link target, the text printed on the page, and the text a parser should read:
 
 ```latex
 \atslink{https://n10nce.dev/github}{n10nce.dev/github}{github.com/anishshobithps}
 \atslink{https://n10nce.dev/linkedin}{n10nce.dev/linkedin}{linkedin.com/in/anishshobithps}
 ```
 
-Clicking the link still goes through the redirect and the printed page looks the same. Only the extracted text changes, from the short URL to the canonical one. To see what a parser sees:
+<TypographyMark>\atstext</TypographyMark> does the same for plain text. The page says GDSC to save space, and a parser reads Google Developer Student Club.
+
+Clicking the link still goes through the redirect and the printed page looks the same. Only the extracted text changes, from the short URL to the canonical one. OCR is the exception, because it reads the pixels and gets the short link. To see what a parser sees:
 
 ```bash
 pdftotext Anish_Shobith_P_S_Resume.pdf - | grep -iE 'github|linkedin'
 ```
 
+## Testing it against real parsers
+
+Every check so far is one you run by hand, one tool at a time. The repo now runs the PDF through 16 open source tools and grades what comes back. <TypographyMark>resume.json</TypographyMark> is the answer key, so the data I embed is also the data I test against.
+
+Five of them are resume parsers, graded on the fields they return: name, job titles, companies, dates, skills. The other eleven extract text, and they're graded on whether the lines I expect survive and the sections stay in order.
+
+| Tool | Score |
+|------|-------|
+| OpenResume[^openresume] | 100 |
+| resume-parser[^resumeparser] | 97.6 |
+| ATS Screener[^atsscreener] | 85.2 |
+| ResumeParser[^gate], built on GATE | 80.9 |
+| pyresparser[^pyresparser] | 34.1 |
+| Tika, OpenCATS' PDF command, Poppler, pdf.js, PDFium, PyMuPDF, pypdf, pdfminer.six, pdfplumber, MarkItDown | 100 each |
+| Tesseract OCR | 93.1 |
+
+Every tool that reads the PDF's text gets all of it. The gaps show up when a parser has to work out what the text means. pyresparser reads the same page as the others and misses TypeScript, React and Next.js.
+
+I don't chase 100 on every row. The scores are saved in a baseline file, and the test fails when one drops below it, with a few points of slack for the noisier tools. A layout change that breaks a parser then shows up before the PDF goes out. None of these is a commercial ATS, so a good score here says nothing certain about Workday or Greenhouse.
+
+Everything runs offline in Docker:
+
+```bash
+(cd scripts/ats && docker buildx bake)
+scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf
+```
+
+<LinkCard url="https://github.com/anishshobithps/resume/tree/main/scripts/ats" />
+
+A second script, <TypographyMark>scripts/check.py</TypographyMark>, catches a duller problem. My skills live in the LaTeX, the PDF keywords, <TypographyMark>resume.json</TypographyMark> and <TypographyMark>schema.json</TypographyMark>, and it's easy to update one and forget the rest. The script compares them all, along with projects, dates and highlights, and fails if they disagree.
+
 ## Automating everything with GitHub Actions
 
-The last piece is making sure none of this requires manual maintenance. Every time I push a change to <TypographyMark>main</TypographyMark> that touches the sources (the `.tex`, `.sty` and `.json` files, the Dockerfile, or the workflow itself), a GitHub Actions workflow:
+The last piece is making sure none of this requires manual maintenance. Every push to <TypographyMark>main</TypographyMark> and every pull request that touches the sources (the `.tex`, `.sty` and `.json` files, the scripts, the Dockerfile, or the workflow itself) starts a GitHub Actions workflow that:
 
 <Steps>
   <Step>
-    Builds the Docker image and pushes it to the GitHub Container Registry as <TypographyMark>latest</TypographyMark> and a short commit tag, with layer caching so it's fast when nothing changed
+    Runs <TypographyMark>scripts/check.py</TypographyMark> to confirm the sources agree, then builds the Docker image, with layer caching so it's fast when nothing changed
   </Step>
   <Step>
-    Patches the <TypographyMark>lastModified</TypographyMark> date in <TypographyMark>resume.json</TypographyMark> and <TypographyMark>dateModified</TypographyMark> in <TypographyMark>schema.json</TypographyMark> with today's date
+    Stamps the release version and today's date into <TypographyMark>resume.json</TypographyMark>, and the current year into <TypographyMark>schema.json</TypographyMark>
   </Step>
   <Step>
-    Compiles the PDF with <TypographyMark>pdflatex</TypographyMark>, in two passes
+    Compiles both PDFs with <TypographyMark>pdflatex</TypographyMark>, in two passes, and checks them: a single page, the same text in both, attachments in the main file and none in the <TypographyMark>_ATS</TypographyMark> copy
   </Step>
   <Step>
-    Creates a GitHub Release[^releases] with the compiled PDF attached. The release body is a download link with the file size, the compile date and the commit
+    Runs the 16 parsers and compares their scores with the baseline
+  </Step>
+  <Step>
+    Creates a GitHub Release[^releases] with both PDFs attached, only on <TypographyMark>main</TypographyMark> and only if everything before it passed
   </Step>
 </Steps>
+
+A smaller workflow, <TypographyMark>builder.yml</TypographyMark>, publishes the LaTeX image to the GitHub Container Registry when the Dockerfile changes.
 
 <LinkCard url="https://github.com/anishshobithps/resume/blob/main/.github/workflows/release.yml" />
 
 <LinkCard url="https://github.com/anishshobithps/resume/releases/latest" />
 
-The date patching step is what keeps the embedded JSON files current:
+The stamping step is what keeps the embedded JSON files current:
 
 ```yaml
-- name: Stamp metadata dates
+- name: Stamp the version
   run: |
-    sed -i "s/\"lastModified\": \".*\"/\"lastModified\": \"$(date -u +'%Y-%m-%d')\"/" resume.json
-    sed -i "s/\"dateModified\": \".*\"/\"dateModified\": \"$(date -u +'%Y')\"/" schema.json
+    sed -i -E \
+      -e "s/(\"version\": \")[^\"]*/\1$VERSION/" \
+      -e "s/(\"lastModified\": \")[^\"]*/\1$(date -u +%F)/" \
+      -e "s/(\"dateModified\": \")[^\"]*/\1$(date -u +%Y)/" \
+      resume.json schema.json
 ```
 
-This runs before the <TypographyMark>pdflatex</TypographyMark> compile step, so the patched dates are baked into the embedded files in the final PDF. The <TypographyMark>schema.json</TypographyMark> and <TypographyMark>resume.json</TypographyMark> in the repository itself keep their placeholder dates. Only the compiled PDF gets the real one.
+This runs before the <TypographyMark>pdflatex</TypographyMark> compile step, so the patched values are baked into the embedded files in the final PDF. The <TypographyMark>schema.json</TypographyMark> and <TypographyMark>resume.json</TypographyMark> in the repository itself keep their placeholder values. Only the compiled PDF gets the real ones.
 
 The copyright year in <TypographyMark>main.tex</TypographyMark> handles itself:
 
@@ -944,19 +1121,21 @@ pdfcopyright={Copyright 2024-\the\year\ Anish Shobith P S. Licensed under Apache
 | XMP Media Management (`xmpMM:`) | Document UUID (stable across versions), Instance UUID (unique per compile), version ID |
 | Photoshop namespace (`photoshop:AuthorsPosition`) | Job title as a discrete typed field |
 | PRISM | Compliance profile, aggregation type, canonical URL, page count |
-| Schema.org JSON-LD (attachment) | Typed person entity with occupation, education, projects, skills, and section name aliases for ATS matching |
+| Schema.org JSON-LD (attachment) | Typed person entity with occupation, education, awards, projects, skills, and section name aliases for ATS matching |
 | JSON Resume (attachment) | Open standard structured data for resumes, with no applicant tracking system I know of documenting that it reads it |
-| `/ActualText` on the header links | The canonical GitHub and LinkedIn URLs, for text extraction |
+| `/ToUnicode` maps on the header links | The canonical GitHub and LinkedIn URLs, for text extraction |
+
+The <TypographyMark>_ATS</TypographyMark> copy has all of this except the two attachments.
 
 The document also compiles with <TypographyMark>{String.raw`\pdfgentounicode=1`}</TypographyMark> and <TypographyMark>{String.raw`\input{glyphtounicode}`}</TypographyMark>, which ensures Unicode character mapping is embedded in the PDF. Text copied from the PDF, or extracted by a parser, then comes out as proper Unicode characters rather than glyph codes. It's a small thing, but it's the difference between an ATS reading "JavaScript" and reading a garbled sequence of glyph references.
 
 ## Was any of this worth it?
 
-Honestly, probably not in a practical sense. Most ATS systems parse the raw text of a PDF by extracting it with a library like <TypographyMark>pdftotext</TypographyMark> and running regex patterns or ML classifiers over it. They're not reading XMP streams. They're not extracting JSON-LD attachments. The metadata I spent a weekend embedding will go completely unread by most of the systems that will ever process this resume.
+Honestly, probably not in a practical sense. Most ATS systems parse the raw text of a PDF by extracting it with a library like <TypographyMark>pdftotext</TypographyMark> and running regex patterns or ML classifiers over it. They're not reading XMP streams. The ones that do pick up the attachments, like anything built on Tika, get them as loose text and not as structured data. The metadata I spent a weekend embedding will go completely unread by most of the systems that will ever process this resume.
 
 The payoff was elsewhere. I now understand exactly what a PDF is, what information it can carry, and how that information is structured. I understand why my resume wasn't showing a title in the PDF viewer. I understand the difference between annotation-based and name-tree-based PDF attachments, between the legacy PDF dictionary and an XMP stream, between `pandoc/latex` and `texlive/texlive` as base images and why one of them silently fails to install packages. I understand why `\hypersetup` has to live in `main.tex` and not in a `.sty` file, and what happens to your XMP stream when you put `\DTMtoday` in the wrong place.
 
-I treated a document like a software system, with versioning, reproducible builds, structured data, and automated deployment, and doing it taught me far more than the result itself was worth.
+I treated a document like a software system, with versioning, reproducible builds, tests, structured data, and automated deployment, and doing it taught me far more than the result itself was worth.
 
 If you want to look at the source, or use it as a starting point for your own resume, the whole repository is in the card at the top of this post and in the links below.
 
@@ -976,5 +1155,11 @@ If you want to look at the source, or use it as a starting point for your own re
 [^releases]: GitHub Docs, [About releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 [^tinytex]: Yihui Xie, [TinyTeX](https://yihui.org/tinytex/).
 [^accsupp]: CTAN, [accsupp](https://ctan.org/pkg/accsupp).
+[^tika]: Apache Software Foundation, [Apache Tika](https://tika.apache.org/).
+[^openresume]: Xitang Zhao, [open-resume](https://github.com/xitanggg/open-resume).
+[^resumeparser]: Parminder Klair, [resume-parser](https://github.com/perminder-klair/resume-parser).
+[^atsscreener]: Sunny Patel, [ats-screener](https://github.com/sunnypatell/ats-screener).
+[^gate]: antonydeepak, [ResumeParser](https://github.com/antonydeepak/ResumeParser).
+[^pyresparser]: Omkar Pathak, [pyresparser](https://github.com/OmkarPathak/pyresparser).
 [^dc]: Dublin Core Metadata Initiative, [Dublin Core Metadata Element Set](https://www.dublincore.org/specifications/dublin-core/dces/).
 [^pdf18]: W3C, [WCAG 2.1 Technique PDF18](https://www.w3.org/WAI/WCAG21/Techniques/pdf/PDF18).
