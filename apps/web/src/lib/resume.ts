@@ -27,7 +27,7 @@ export function getResumeFilename(download: boolean = false) {
 export function forwardResumeHeaders(res: Response, extra: Record<string, string>): Headers {
     const headers = new Headers({
         "Content-Type": "application/pdf",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "public, max-age=0, must-revalidate",
         ...extra,
     });
     const contentLength = res.headers.get("content-length");
