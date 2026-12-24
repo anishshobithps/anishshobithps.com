@@ -6,6 +6,7 @@ import { db } from "@repo/db";
 import { getClientIp, hashIp } from "@repo/core/ip";
 import { blogCommentLikes, blogComments, blogPosts, blogReactions } from "@repo/db/schema";
 import { source } from "@/lib/source";
+import { isPostingTooFast, POST_LIMIT_MESSAGE } from "@/lib/write-limit";
 import { sanitizeText, ValidationError, validateLength } from "@repo/core/text";
 import { auth } from "@clerk/nextjs/server";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -321,6 +322,7 @@ export async function submitComment(
 
         const trimmed = sanitizeText(body);
         validateLength(trimmed, { min: MIN_BODY_LENGTH, max: MAX_BODY_LENGTH, label: "Comment" });
+        if (await isPostingTooFast(userId)) return { success: false, error: POST_LIMIT_MESSAGE };
 
         const postId = await getOrCreatePost(slug);
         if (postId === null) return { success: false, error: "Post not found." };

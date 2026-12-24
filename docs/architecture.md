@@ -129,4 +129,6 @@ Slugs can't take a path the site owns. The list is [`packages/core/src/reserved-
 
 The analytics pages share a 7, 30, or 90 day range in `?range=`, each compared with the period before. Umami's numbers stay in Umami, because its API needs a paid plan.
 
+One account can post 10 comments and guestbook messages combined in any 10 minutes.
+
 Deleting hides an entry or comment and keeps the row, so replies stay attached. Visitors can delete their own, and the owner can delete and pin anyone's. A deleted Clerk account loses its rows for good through the webhook, and replies from other people to its comments stay as top-level comments.

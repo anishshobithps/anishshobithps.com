@@ -5,6 +5,7 @@ import { getClerkUserMapOrEmpty, resolveUser, type PublicUser } from "@/lib/cler
 import { db } from "@repo/db";
 import { guestbookEntries, guestbookLikes } from "@repo/db/schema";
 import { resolvePagination } from "@repo/core/pagination";
+import { isPostingTooFast, POST_LIMIT_MESSAGE } from "@/lib/write-limit";
 import { sanitizeText, ValidationError, validateLength } from "@repo/core/text";
 import { auth } from "@clerk/nextjs/server";
 import { and, count, desc, eq, sql } from "drizzle-orm";
@@ -107,6 +108,7 @@ export async function submitGuestbookEntry(
 
         const message = sanitizeText(rawMessage);
         validateLength(message, { min: MIN_MESSAGE_LENGTH, max: MAX_MESSAGE_LENGTH, label: "Message" });
+        if (await isPostingTooFast(userId)) return { success: false, error: POST_LIMIT_MESSAGE };
 
         const result = await db.execute<{ id: number; visits: number }>(sql`
             with inserted as (
