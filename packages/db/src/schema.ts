@@ -96,7 +96,7 @@ export const blogComments = pgTable(
             .references(() => blogPosts.id, { onDelete: "cascade", onUpdate: "cascade" }),
         parentId: integer("parent_id").references(
             (): AnyPgColumn => blogComments.id,
-            { onDelete: "cascade" },
+            { onDelete: "set null" },
         ),
         clerkUserId: varchar("clerk_user_id", { length: 256 }).notNull(),
         body: text("body").notNull(),

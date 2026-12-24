@@ -92,6 +92,13 @@
       "when": 1794550055700,
       "tag": "0012_drop-redundant-indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798113609230,
+      "tag": "0013_keep-replies-on-account-delete",
+      "breakpoints": true
     }
   ]
 }
