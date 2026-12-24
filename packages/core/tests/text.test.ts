@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeText, slugify, ValidationError, validateLength } from "@repo/core/text";
+import { sanitizeText, slugify, slugifyDraft, ValidationError, validateLength } from "@repo/core/text";
 
 describe("slugify", () => {
     it.each([
@@ -24,6 +24,24 @@ describe("slugify", () => {
     it("strips accented characters rather than transliterating them", () => {
         expect(slugify("café")).toBe("caf");
         expect(slugify("naïve")).toBe("na-ve");
+    });
+});
+
+describe("slugifyDraft", () => {
+    it.each([
+        ["my-", "my-"],
+        ["my-l", "my-l"],
+        ["my ", "my-"],
+        ["my--", "my-"],
+        ["-my", "my"],
+        ["-", ""],
+        ["My Link", "my-link"],
+    ])("maps %o to %o", (input, expected) => {
+        expect(slugifyDraft(input)).toBe(expected);
+    });
+
+    it("only differs from slugify by a trailing dash", () => {
+        expect(slugify(slugifyDraft("  Rock & Roll!"))).toBe(slugify("  Rock & Roll!"));
     });
 });
 

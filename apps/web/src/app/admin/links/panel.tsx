@@ -25,7 +25,7 @@ import {
   type LinkFormValues,
   type SlugPair,
 } from "@repo/core/links-schema";
-import { slugify } from "@repo/core/text";
+import { slugify, slugifyDraft } from "@repo/core/text";
 import { siteConfig } from "@repo/core/site-config";
 import {
   Form,
@@ -133,8 +133,8 @@ function toFormValues(link: AdminLink): LinkFormValues {
 }
 
 function pathLabel(pair: SlugPair): string {
-  const tag = pair.tag.trim();
-  const slug = pair.slug.trim();
+  const tag = slugify(pair.tag);
+  const slug = slugify(pair.slug);
   return slug ? formatPath({ tag, slug }) : "…";
 }
 
@@ -171,7 +171,11 @@ function SlugPairFields({
                 <Input
                   autoComplete="off"
                   {...field}
-                  onChange={(e) => field.onChange(slugify(e.target.value))}
+                  onChange={(e) => field.onChange(slugifyDraft(e.target.value))}
+                  onBlur={() => {
+                    field.onChange(slugify(field.value));
+                    field.onBlur();
+                  }}
                   placeholder="tag"
                   aria-label={tagLabel}
                   className="font-mono text-sm"
@@ -193,7 +197,11 @@ function SlugPairFields({
                 <Input
                   autoComplete="off"
                   {...field}
-                  onChange={(e) => field.onChange(slugify(e.target.value))}
+                  onChange={(e) => field.onChange(slugifyDraft(e.target.value))}
+                  onBlur={() => {
+                    field.onChange(slugify(field.value));
+                    field.onBlur();
+                  }}
                   placeholder="short-url"
                   aria-label={slugLabel}
                   className="font-mono text-sm"
