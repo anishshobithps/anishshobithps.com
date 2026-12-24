@@ -49,6 +49,14 @@ export function formatPath({ tag, slug }: SlugPair): string {
   return tag ? `${tag}/${slug}` : slug;
 }
 
+export function isLinkPath({ tag, slug }: SlugPair): boolean {
+  return (
+    (tag === "" || (tag.length <= LINK_LIMITS.tag && SEGMENT_RE.test(tag))) &&
+    slug.length <= LINK_LIMITS.slug &&
+    SEGMENT_RE.test(slug)
+  );
+}
+
 export function hasPreview(link: {
   title: string | null;
   description: string | null;

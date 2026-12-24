@@ -18,8 +18,7 @@ import { EyeIcon } from "@repo/ui/icons";
 export function PostStatsRow({ slug }: { slug: string }) {
   const { data, isError } = usePostData(slug);
 
-  if (isError) return null;
-  if (!data) return <StatsSkeleton />;
+  if (!data) return isError ? null : <StatsSkeleton />;
 
   const { reads, commentCount } = data.stats;
 
@@ -75,14 +74,14 @@ export function EngagementSection({ slug }: { slug: string }) {
 
   return (
     <Section id="engagement" variant="flush" aria-label="Post engagement">
-      {isError ? (
+      {data ? (
+        <EngagementBody slug={slug} />
+      ) : isError ? (
         <div className="py-10 text-center">
           <TypographyMuted>
             Reactions and comments are unavailable right now. Try refreshing.
           </TypographyMuted>
         </div>
-      ) : data ? (
-        <EngagementBody slug={slug} />
       ) : (
         <EngagementSkeleton />
       )}

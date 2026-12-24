@@ -72,6 +72,15 @@ export async function getClerkUserMap(
     return new Map(users.map((user) => [user.id, user]));
 }
 
+export function getClerkUserMapOrEmpty(
+    userIds: string[],
+): Promise<Map<string, PublicUser>> {
+    return getClerkUserMap(userIds).catch((error) => {
+        console.error("[getClerkUserMap]", error);
+        return new Map<string, PublicUser>();
+    });
+}
+
 export function resolveUser(map: Map<string, PublicUser>, id: string): PublicUser {
     return map.get(id) ?? { id, name: "Unknown User", username: null, imageUrl: "" };
 }

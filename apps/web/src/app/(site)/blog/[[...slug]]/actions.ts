@@ -1,10 +1,9 @@
 "use server";
 
 import { ENV } from "varlock/env";
-import { getClerkUserMap, resolveUser, type PublicUser } from "@/lib/clerk-users";
+import { getClerkUserMapOrEmpty, resolveUser, type PublicUser } from "@/lib/clerk-users";
 import { db } from "@repo/db";
 import { getClientIp, hashIp } from "@repo/core/ip";
-import { safeQuery } from "@/lib/safe-query";
 import { blogCommentLikes, blogComments, blogPosts, blogReactions } from "@repo/db/schema";
 import { source } from "@/lib/source";
 import { sanitizeText, ValidationError, validateLength } from "@repo/core/text";
@@ -118,13 +117,6 @@ function statsStatement(postId: number, ipHash: string) {
     `);
 }
 
-export async function getReactions(slug: string): Promise<ReactionsData> {
-    return safeQuery("getReactions", () => loadReactions(slug), {
-        counts: {},
-        userMood: null,
-    });
-}
-
 function reactionsQuery(postId: number, ipHash: string) {
     return db
         .select({
@@ -151,7 +143,7 @@ function toReactions(rows: { mood: string; count: number; mine: boolean }[]): Re
     };
 }
 
-async function loadReactions(slug: string): Promise<ReactionsData> {
+export async function getReactions(slug: string): Promise<ReactionsData> {
     const [ipHash, postId] = await Promise.all([
         getIpHash(),
         getPostIdBySlug(slug),
@@ -163,10 +155,6 @@ async function loadReactions(slug: string): Promise<ReactionsData> {
 }
 
 export async function submitReaction(slug: string, mood: MoodId | null): Promise<void> {
-    return safeQuery("submitReaction", () => recordReaction(slug, mood), undefined);
-}
-
-async function recordReaction(slug: string, mood: MoodId | null): Promise<void> {
     if (mood !== null && !isValidMood(mood)) {
         throw new Error(`Invalid mood: ${mood}`);
     }
@@ -248,7 +236,7 @@ async function assembleComments(
 ): Promise<GetCommentsResult> {
     if (rows.length === 0) return { comments: [], total: 0, viewerId: userId };
 
-    const userMap = await getClerkUserMap(rows.map((r) => r.clerkUserId));
+    const userMap = await getClerkUserMapOrEmpty(rows.map((r) => r.clerkUserId));
 
     const flat: CommentWithMeta[] = rows.map((row) => ({
         id: row.id,
@@ -299,10 +287,6 @@ function emptyBundle(viewerId: string | null): PostBundle {
 }
 
 export async function getPostBundle(slug: string): Promise<PostBundle> {
-    return safeQuery("getPostBundle", () => loadPostBundle(slug), emptyBundle(null));
-}
-
-async function loadPostBundle(slug: string): Promise<PostBundle> {
     const [{ userId }, postId, ipHash] = await Promise.all([
         auth(),
         getOrCreatePost(slug),

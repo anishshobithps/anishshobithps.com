@@ -206,6 +206,7 @@ export function PostEngagement({
       if (context?.previous) {
         queryClient.setQueryData(reactionsKey, context.previous);
       }
+      typedToast("error", "Couldn't save your reaction. Please try again.");
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: reactionsKey }),
   });

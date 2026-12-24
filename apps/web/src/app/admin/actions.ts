@@ -11,7 +11,7 @@ import {
 } from "@repo/db/schema";
 import { adminMutation, assertAdmin } from "@/lib/admin";
 import type { ActionResult } from "@repo/core/action-result";
-import { getClerkUserMap, resolveUser } from "@/lib/clerk-users";
+import { getClerkUserMapOrEmpty, resolveUser } from "@/lib/clerk-users";
 import { PROJECTS_CACHE_TAG } from "@/lib/projects";
 import { safeQuery } from "@/lib/safe-query";
 import { liveComment } from "@/lib/live-comment";
@@ -62,7 +62,7 @@ async function loadAdminGuestbookEntries(): Promise<GuestbookEntryWithMeta[]> {
 
     if (rows.length === 0) return [];
 
-    const userMap = await getClerkUserMap(rows.map((r) => r.clerkUserId));
+    const userMap = await getClerkUserMapOrEmpty(rows.map((r) => r.clerkUserId));
 
     return rows.map((row) => ({
         id: row.id,
@@ -101,7 +101,7 @@ async function loadAdminComments(): Promise<AdminCommentRow[]> {
 
     if (rows.length === 0) return [];
 
-    const userMap = await getClerkUserMap(rows.map((r) => r.clerkUserId));
+    const userMap = await getClerkUserMapOrEmpty(rows.map((r) => r.clerkUserId));
 
     return rows.map((row) => ({
         id: row.id,

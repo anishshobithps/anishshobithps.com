@@ -42,7 +42,7 @@ Every page also has a command palette (<kbd>⌘</kbd> <kbd>K</kbd>), a draggable
 1. **`apps/web/src/proxy.ts`** runs Clerk's middleware. On the short-link domain it skips Clerk and redirects anything that belongs to the main site.
 2. **`apps/web/src/instrumentation-client.ts`** starts PostHog before hydration in production. **`app/layout.tsx`** sets up fonts, the theme, icons, analytics context, the consent root, the command menu, sounds, the toaster, and the WebMCP agent bridge.
 3. **`app/(site)/layout.tsx`** adds Clerk, the header, the footer, and the quick menu. **`app/admin/layout.tsx`** has its own gate and sidebar.
-4. **Pages** read from Postgres or the MDX source. Reads that can fail go through `safeQuery`, so a database hiccup degrades a number instead of breaking the page.
+4. **Pages** read from Postgres or the MDX source. Extras such as project teasers and click counts go through `safeQuery`, so a database hiccup drops them quietly. Post data, the guestbook and short links report the failure instead of showing empty results.
 5. **Mutations** are server actions in `actions.ts` files next to their pages. They check identity, write, and revalidate. The client updates optimistically and rolls back on failure.
 
 | Data | From | Cache |

@@ -1,11 +1,10 @@
 "use server";
 
 import { ENV } from "varlock/env";
-import { getClerkUserMap, resolveUser, type PublicUser } from "@/lib/clerk-users";
+import { getClerkUserMapOrEmpty, resolveUser, type PublicUser } from "@/lib/clerk-users";
 import { db } from "@repo/db";
 import { guestbookEntries, guestbookLikes } from "@repo/db/schema";
 import { resolvePagination } from "@repo/core/pagination";
-import { safeQuery } from "@/lib/safe-query";
 import { sanitizeText, ValidationError, validateLength } from "@repo/core/text";
 import { auth } from "@clerk/nextjs/server";
 import { and, count, desc, eq, sql } from "drizzle-orm";
@@ -44,17 +43,6 @@ export interface GetEntriesResult {
 }
 
 export async function getGuestbookEntries(
-    options: { limit?: number; offset?: number } = {},
-): Promise<GetEntriesResult> {
-    return safeQuery("getGuestbookEntries", () => loadGuestbookEntries(options), {
-        entries: [],
-        total: 0,
-        hasMore: false,
-        viewerId: null,
-    });
-}
-
-async function loadGuestbookEntries(
     { limit, offset }: { limit?: number; offset?: number } = {},
 ): Promise<GetEntriesResult> {
     const { userId } = await auth();
@@ -93,7 +81,7 @@ async function loadGuestbookEntries(
     const total = totalRow?.count ?? 0;
     if (rows.length === 0) return { entries: [], total, hasMore: false, viewerId: userId };
 
-    const userMap = await getClerkUserMap(rows.map((r) => r.clerkUserId));
+    const userMap = await getClerkUserMapOrEmpty(rows.map((r) => r.clerkUserId));
 
     const entries: GuestbookEntryWithMeta[] = rows.map((row) => ({
         id: row.id,

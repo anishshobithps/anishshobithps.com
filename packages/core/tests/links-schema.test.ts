@@ -6,6 +6,7 @@ import {
   isValidTarget,
   linkInputSchema,
   slugPairSchema,
+  isLinkPath,
 } from "@repo/core/links-schema";
 
 describe("isHttpUrl", () => {
@@ -159,5 +160,19 @@ describe("linkInputSchema", () => {
     expect(
       linkInputSchema.safeParse({ ...base, target: "ftp://example.com" }).success,
     ).toBe(false);
+  });
+});
+
+describe("isLinkPath", () => {
+  it.each([
+    ["", "github", true],
+    ["talks", "slides-2026", true],
+    ["", "wp-login.php", false],
+    ["", "GitHub", false],
+    ["", "", false],
+    [".well-known", "security", false],
+    ["", "a".repeat(129), false],
+  ])("%j/%j is %s", (tag, slug, expected) => {
+    expect(isLinkPath({ tag, slug })).toBe(expected);
   });
 });

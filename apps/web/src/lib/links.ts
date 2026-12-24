@@ -4,7 +4,7 @@ import { and, eq, ne, or, sql } from "drizzle-orm";
 import { db } from "@repo/db";
 import { safeQuery } from "@/lib/safe-query";
 import { links, linkSlugs } from "@repo/db/schema";
-import type { SlugPair } from "@repo/core/links-schema";
+import { isLinkPath, type SlugPair } from "@repo/core/links-schema";
 
 export type ResolvedLink = {
   id: number;
@@ -47,8 +47,8 @@ const loadLink = unstable_cache(
 );
 
 export const resolveLink = cache(
-  (tag: string, slug: string): Promise<ResolvedLink | null> =>
-    safeQuery("resolveLink", () => loadLink(tag, slug), null),
+  async (tag: string, slug: string): Promise<ResolvedLink | null> =>
+    isLinkPath({ tag, slug }) ? loadLink(tag, slug) : null,
 );
 
 export function recordClick(id: number): Promise<void> {
