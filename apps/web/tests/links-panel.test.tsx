@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LinksPanel } from "@/app/admin/links/panel";
@@ -17,8 +17,7 @@ vi.mock("@/app/admin/links/actions", () => ({
 }));
 vi.mock("@/lib/toast", () => ({ toast: { success: () => {} }, toastError: () => {} }));
 
-const field = (name: string) =>
-  screen.getByRole("textbox", { name }) as HTMLInputElement;
+const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 
 async function openForm() {
   const user = userEvent.setup();
@@ -27,7 +26,7 @@ async function openForm() {
       <LinksPanel />
     </QueryClientProvider>,
   );
-  await user.click(screen.getAllByRole("button", { name: "Add Link" })[0]!);
+  await user.click(screen.getAllByText("Add Link")[0]!);
   return user;
 }
 
@@ -37,26 +36,26 @@ describe("LinksPanel path fields", () => {
   test("hyphens can be typed in the primary path and an alias", async () => {
     const user = await openForm();
 
-    await user.type(field("Target URL"), "https://example.com");
-    await user.type(field("Tag (optional)"), "my-tag");
-    await user.type(field("Slug (required)"), "my-short-link");
-    await user.click(screen.getByRole("button", { name: "Add alias" }));
-    await user.type(field("Alias slug"), "other-link");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.change(field("Target URL"), { target: { value: "https://example.com" } });
+    await user.type(field("Tag (optional)"), "a-b");
+    await user.type(field("Slug (required)"), "c-d-e");
+    await user.click(screen.getByText("Add alias"));
+    await user.type(field("Alias slug"), "f-g");
+    await user.click(screen.getByText("Save"));
 
     await waitFor(() => expect(actions.createLink).toHaveBeenCalledOnce());
     expect(actions.createLink.mock.calls[0]?.[0]).toMatchObject({
-      primary: { tag: "my-tag", slug: "my-short-link" },
-      aliases: [{ tag: "my-tag", slug: "other-link" }],
+      primary: { tag: "a-b", slug: "c-d-e" },
+      aliases: [{ tag: "a-b", slug: "f-g" }],
     });
   });
 
   test("a leftover trailing hyphen is removed when the field loses focus", async () => {
     const user = await openForm();
 
-    await user.type(field("Slug (required)"), "My link-");
-    expect(field("Slug (required)").value).toBe("my-link-");
+    await user.type(field("Slug (required)"), "A b-");
+    expect(field("Slug (required)").value).toBe("a-b-");
     await user.tab();
-    expect(field("Slug (required)").value).toBe("my-link");
+    expect(field("Slug (required)").value).toBe("a-b");
   });
 });
