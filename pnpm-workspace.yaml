@@ -33,7 +33,12 @@ overrides:
   '@esbuild-kit/esm-loader': 'npm:tsx@^4'
   postcss@<8.5.10: ^8.5.10
   fast-uri@<3.1.9: ^3.1.9
-  'vite@>=8.0.0 <8.1.6': ^8.1.6
+  'vite@>=8.0.0 <8.3.7': ^8.3.7
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'es-toolkit@>=1.26.0 <1.53.1': ^1.53.1
+  hono@<4.13.26: ^4.13.26
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+  'postcss-selector-parser@>=7.0.0 <7.1.8': ^7.1.8
   'brace-expansion@>=4.0.0 <5.0.12': ^5.0.12
   mdast-util-to-markdown: 2.1.2
 peerDependencyRules:
