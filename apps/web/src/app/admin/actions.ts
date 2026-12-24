@@ -224,13 +224,15 @@ export async function moveProject(
 
         const current = all[index]!;
         const swap = all[swapIndex]!;
-        await db
-            .update(projects)
-            .set({ sortOrder: swap.sortOrder, updatedAt: new Date() })
-            .where(eq(projects.id, current.id));
-        await db
-            .update(projects)
-            .set({ sortOrder: current.sortOrder, updatedAt: new Date() })
-            .where(eq(projects.id, swap.id));
+        await db.batch([
+            db
+                .update(projects)
+                .set({ sortOrder: swap.sortOrder, updatedAt: new Date() })
+                .where(eq(projects.id, current.id)),
+            db
+                .update(projects)
+                .set({ sortOrder: current.sortOrder, updatedAt: new Date() })
+                .where(eq(projects.id, swap.id)),
+        ]);
     }, revalidateProjects);
 }

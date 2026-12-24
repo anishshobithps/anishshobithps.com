@@ -398,7 +398,8 @@ export async function deleteComment(
         }
 
         return { success: true };
-    } catch {
+    } catch (err) {
+        console.error("[deleteComment]", err);
         return { success: false, error: "Something went wrong." };
     }
 }
@@ -420,7 +421,8 @@ export async function togglePinComment(
         if (updated.length === 0) return { success: false, error: "Comment not found." };
 
         return { success: true };
-    } catch {
+    } catch (err) {
+        console.error("[togglePinComment]", err);
         return { success: false, error: "Something went wrong." };
     }
 }
@@ -441,7 +443,8 @@ export async function toggleCommentLike(
 
         await db.insert(blogCommentLikes).values({ commentId, clerkUserId: userId }).onConflictDoNothing();
         return { success: true, liked: true };
-    } catch {
+    } catch (err) {
+        console.error("[toggleCommentLike]", err);
         return { success: false, error: "Something went wrong." };
     }
 }

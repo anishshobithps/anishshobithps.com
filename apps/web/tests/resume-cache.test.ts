@@ -30,6 +30,7 @@ describe("resume caching", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
       next: { revalidate: 3600, tags: [RESUME_CACHE_TAG] },
+      signal: expect.any(AbortSignal),
     });
   });
 });

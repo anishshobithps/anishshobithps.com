@@ -20,7 +20,8 @@ export async function adminMutation(
     if (failure) return { success: false, error: failure };
     revalidate?.();
     return { success: true };
-  } catch {
+  } catch (error) {
+    console.error(`[admin] Failed to ${action}:`, error);
     return { success: false, error: `Failed to ${action}.` };
   }
 }

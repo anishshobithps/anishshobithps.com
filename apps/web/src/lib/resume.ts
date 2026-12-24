@@ -3,10 +3,12 @@ import { siteConfig } from "@repo/core/site-config";
 import { formatFileDate } from "@repo/core/date";
 
 export const RESUME_CACHE_TAG = "resume-pdf";
+const RESUME_TIMEOUT_MS = 10_000;
 
 export async function fetchResume() {
     const res = await fetch(siteConfig.resumeURL, {
         next: { revalidate: 3600, tags: [RESUME_CACHE_TAG] },
+        signal: AbortSignal.timeout(RESUME_TIMEOUT_MS),
     });
 
     if (!res.ok || !res.body) {

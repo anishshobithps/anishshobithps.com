@@ -12,7 +12,7 @@ import {
   type SlugPair,
 } from "@repo/core/links-schema";
 import { safeQuery } from "@/lib/safe-query";
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 
 export type AdminLink = {
@@ -66,7 +66,7 @@ function linkColumns(data: LinkInput) {
   };
 }
 
-function slugRows(linkId: number, pairs: SlugPair[]) {
+function slugRows(linkId: number | SQL, pairs: SlugPair[]) {
   return pairs.map((pair, index) => ({
     linkId,
     tag: pair.tag,
@@ -146,12 +146,17 @@ export async function createLink(raw: unknown): Promise<ActionResult> {
     const taken = await takenPath(parsed.pairs);
     if (taken) return `The path /${taken} is already taken.`;
 
-    const [row] = await db
-      .insert(links)
-      .values(linkColumns(parsed.data))
-      .returning({ id: links.id });
-
-    await db.insert(linkSlugs).values(slugRows(row!.id, parsed.pairs));
+    await db.batch([
+      db.insert(links).values(linkColumns(parsed.data)),
+      db
+        .insert(linkSlugs)
+        .values(
+          slugRows(
+            sql`currval(pg_get_serial_sequence('links', 'id'))`,
+            parsed.pairs,
+          ),
+        ),
+    ]);
   }, revalidateLinks);
 }
 

@@ -165,7 +165,8 @@ export async function deleteGuestbookEntry(
 
         refreshPublicPreview();
         return { success: true };
-    } catch {
+    } catch (err) {
+        console.error("[deleteGuestbookEntry]", err);
         return { success: false, error: "Something went wrong." };
     }
 }
@@ -189,7 +190,8 @@ export async function togglePinEntry(
 
         refreshPublicPreview();
         return { success: true };
-    } catch {
+    } catch (err) {
+        console.error("[togglePinEntry]", err);
         return { success: false, error: "Something went wrong." };
     }
 }
@@ -210,7 +212,8 @@ export async function toggleLike(
 
         await db.insert(guestbookLikes).values({ entryId, clerkUserId: userId }).onConflictDoNothing();
         return { success: true, liked: true };
-    } catch {
+    } catch (err) {
+        console.error("[toggleLike]", err);
         return { success: false, error: "Something went wrong." };
     }
 }

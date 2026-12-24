@@ -6,6 +6,7 @@ const NOW_PLAYING_ENDPOINT =
     "https://api.spotify.com/v1/me/player/currently-playing";
 const RECENTLY_PLAYED_ENDPOINT =
     "https://api.spotify.com/v1/me/player/recently-played?limit=1";
+const SPOTIFY_TIMEOUT_MS = 4000;
 
 type SpotifyTrack = {
     name: string;
@@ -31,6 +32,7 @@ async function getAccessToken(): Promise<string> {
 
     const res = await fetch(TOKEN_ENDPOINT, {
         method: "POST",
+        signal: AbortSignal.timeout(SPOTIFY_TIMEOUT_MS),
         headers: {
             Authorization: `Basic ${basic}`,
             "Content-Type": "application/x-www-form-urlencoded",
@@ -61,11 +63,12 @@ export const getNowPlaying = unstable_cache(
         try {
             const accessToken = await getAccessToken();
             const headers = { Authorization: `Bearer ${accessToken}` };
+            const request = () => ({ headers, signal: AbortSignal.timeout(SPOTIFY_TIMEOUT_MS) });
 
-            const res = await fetch(NOW_PLAYING_ENDPOINT, { headers });
+            const res = await fetch(NOW_PLAYING_ENDPOINT, request());
 
             if (res.status === 204 || res.status >= 400) {
-                const recentRes = await fetch(RECENTLY_PLAYED_ENDPOINT, { headers });
+                const recentRes = await fetch(RECENTLY_PLAYED_ENDPOINT, request());
                 if (!recentRes.ok)
                     return { isPlaying: false, title: null, artist: null, albumArt: null, songUrl: null };
 
